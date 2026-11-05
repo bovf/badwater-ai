@@ -10,8 +10,8 @@ pi-nix       -> pi-coding-agent, pi-vim, pi-search, Pi packages, optional REA
 graphify-nix -> graphifyy + local .nix extractor
 ```
 
-`pi-nix` consumes the official Pi 1.4.0 stable-release recipe with the consumer's
-followed nixpkgs and retains supported Durable/Chord helpers in the same host.
+`pi-nix` consumes the official Pi 1.5.0 stable-release recipe with the consumer's
+followed nixpkgs and retains supported schema/Durable/Chord artifacts in the same host.
 Upstream removed experimental server/client/protocol packages; with approval,
 supported native SDK/child lifecycle and bundled CLI RPC replace the retired
 Unix-handshake contract. This module still owns policy, not a core build.
@@ -88,7 +88,7 @@ guidance, not a Git hook enforcing commit contents.
 Settings and keybindings are writable copies re-applied on each Home Manager
 switch; runtime edits can be overwritten. The external-editor binding remains
 `ctrl+e`; enabling pi-vim reserves Escape for normal mode and uses `ctrl+c` to
-interrupt. Pi `1.4.0`'s CLI loads `~/.pi/agent/mcp.json` through its built-in
+interrupt. Pi `1.5.0`'s CLI loads `~/.pi/agent/mcp.json` through its built-in
 MCP extension; SDK sessions must explicitly load the built-in extensions.
 When the stable `pi-archimedes` package is selected, generated settings force
 `"archimedes.mcp": { "enabled": false }`, preserving other keys in that
@@ -163,8 +163,10 @@ badwater.ai.pi = {
 This consumes `pi-nix`'s `pi-coding-agent.openaiCodexContextWindows` metadata:
 the eight reviewed high-context metadata entries retain 1,050,000 context tokens
 under `openai` and legacy `openai-codex`; retired Spark keeps its 128k declaration.
-The stable Pi1.4 subscription catalog no longer lists Spark or GPT-5.5: unchanged
-metadata does not resurrect missing/retired models or change catalog availability. Other
+The stable Pi1.5 subscription catalog no longer lists Spark or GPT-5.5: unchanged
+metadata does not resurrect missing/retired models or change catalog availability.
+Newly packaged GPT6.1 Terra retains its release-owned API272k/Codex500k limits
+and ordinary compaction, outside the unchanged nine-entry override map. Other
 provider/model metadata, classifier models and authentication remain unchanged.
 An older/custom Pi package without the metadata fails the module assertion.
 
@@ -338,7 +340,15 @@ Pi `1.0.0` sanitizes hyphens in tool names: the unchanged `web-search` server
 exports `mcp__web_search__web_search`. A successful local flake check alone is not
 evidence that those external packages work together.
 
-Current dependency/contract audit (2026-10-29): the supported ALL updater advances
+Current dependency/contract audit (2026-11-05): the sole nixpkgs input advances
+to `13e53762c5afaf384d4614e94527a9ccfafe41d0`. No module defaults, model choices,
+private credential handling, stable link ownership or MCP permissions change.
+Package-owner tests pass against Pi1.5.0/Archimedes2.13.0/Graphify0.9.103 and the
+REA6.8 compatible native bundle. Exact consumer-followed generated resources and
+private feature refs are the downstream gate; rebuild/testing and later main/mirror
+publication need operator approval. No activation is performed here.
+
+Historical dependency/contract audit (2026-10-29): the supported ALL updater advances
 sole nixpkgs input `f20cd90e28fe0403873f473b29e42662cd86e8c4` to
 `e62746b0b472753ef019baceab6f1e2e52014980`. There are no other owned package pins.
 REA policy remains default-off; existing model, context, media and package
