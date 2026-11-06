@@ -7,7 +7,7 @@ for name in ['auth.json','settings.json','keybindings.json']:
 raw=Path('/fixture/raw');raw.mkdir();data=Path('/fixture/derived');data.mkdir();(data/'user-project.fcproj').write_bytes(b'synthetic native user data');(data/'user-cache').mkdir();(data/'user-cache/keep').write_bytes(b'cache remains');private_files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in data.rglob('*') if p.is_file()}
 original={'mcpServers':{'user-server':{'command':'/inert/server','env':{'opaque':'synthetic only'},'custom':[False,'é']}},'top':{'preserve':[1,False]}};target.write_text(json.dumps(original));
 def run(case):
- r=subprocess.run([P['bash']+'/bin/bash','-e','-c',D[case]['mcp']],capture_output=True,text=True,timeout=20);assert r.returncode==0,(r.stdout,r.stderr);assert not r.stdout and not r.stderr,(r.stdout,r.stderr);assert not target.is_symlink() and target.stat().st_mode&0o777==0o644;assert owner.stat().st_mode&0o777==0o600
+ r=subprocess.run([P['bash']+'/bin/bash','-e','-c','source "$1"; eval "$2"','mcp-gate',D[case]['videoDirectories']['activationLibrary'],D[case]['mcp']],capture_output=True,text=True,timeout=20);assert r.returncode==0,(r.stdout,r.stderr);assert not r.stdout and not r.stderr,(r.stdout,r.stderr);assert not target.is_symlink() and target.stat().st_mode&0o777==0o644;assert owner.stat().st_mode&0o777==0o600
  assert {n:hashlib.sha256((agent/n).read_bytes()).hexdigest() for n in unchanged}==unchanged
  assert {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in data.rglob('*') if p.is_file()}==private_files
  return json.loads(target.read_text())

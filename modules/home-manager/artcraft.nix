@@ -5,9 +5,10 @@
   ...
 }: let
   cfg = config.badwater.ai.artcraft;
-  names = ["photocraft" "artcraft" "lightcraft" "filmcraft" "pdfcraft" "vectorcraft" "effectcraft" "designcraft" "wordcraft" "cadcraft" "gridcraft" "deckcraft" "soundcraft"];
+  registry = import ./craft-applications.nix;
+  inherit (registry) names;
   selected = builtins.filter (name: cfg.applications.${name}.enable) names;
-  verified = builtins.filter (name: name != "artcraft") names;
+  verified = registry.nativeMcp;
   exposureType = lib.types.enum ["codemode" "deferred" "direct" "hidden"];
   server = name: let
     application = cfg.applications.${name};
@@ -31,7 +32,7 @@ in {
     };
     applications =
       {
-        all = lib.mkEnableOption "all thirteen applications, including explicit non-free ArtCraft selection; individual false overrides this default";
+        all = lib.mkEnableOption "all seventeen applications, including explicit non-free ArtCraft selection; individual false overrides this default";
       }
       // lib.genAttrs names (name: {
         enable = lib.mkEnableOption name;
@@ -46,7 +47,7 @@ in {
       applications = lib.mkOption {
         type = lib.types.listOf (lib.types.enum names);
         default = builtins.filter (name: builtins.elem name verified) selected;
-        description = "Selected verified application servers; ArtCraft is install-only and cannot be explicitly requested here. Native tools can return document/image content to Pi's model: obtain permission for real media before tool calls.";
+        description = "Selected verified private-namespace interfaces, not every installed CLI. ArtCraft is install-only; Craft Anything has its separate disabled-by-default Pi integration. FigCraft/TextureCraft/MaterialCraft are not admitted here. Native tools can return document/image content to Pi's model: obtain permission for real media before tool calls.";
       };
       exposure = lib.mkOption {
         type = exposureType;
@@ -92,7 +93,7 @@ in {
         }
         {
           assertion = lib.all (name: builtins.elem name verified && builtins.elem name selected) cfg.mcp.applications;
-          message = "Craft MCP applications must be selected, verified native interfaces; ArtCraft has no verified companion CLI/MCP.";
+          message = "Craft MCP applications must be selected, verified private-namespace interfaces; ArtCraft has no verified companion CLI/MCP and new installations do not implicitly extend this boundary.";
         }
         {
           assertion = builtins.length (lib.unique cfg.mcp.applications) == builtins.length cfg.mcp.applications;

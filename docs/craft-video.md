@@ -3,7 +3,7 @@
 This policy owner imports both modules through `homeManagerModules.default`/`ai`.
 Native packages remain **artcraft-nix** outputs. Shared CLI/MCP/model/skill packaging
 remains **pi-nix**. No global overlay, compiler/font follows, app repackaging or
-thirteen new flakes are added. Inject exact producer outputs:
+per-application flakes are added. Inject exact producer outputs:
 
 ```nix
 badwater.ai.artcraft.packages = builtins.removeAttrs
@@ -21,7 +21,7 @@ or redistribution permission.
 `enable` selects installation independently of Pi. Applications:
 `artcraft`, `cadcraft`, `deckcraft`, `designcraft`, `effectcraft`, `filmcraft`,
 `gridcraft`, `lightcraft`, `pdfcraft`, `photocraft`, `soundcraft`, `vectorcraft`,
-`wordcraft`. Each `applications.<name>.enable` defaults false. `applications.all`
+`wordcraft`, `figcraft`, `texturecraft`, `materialcraft`, `craft-anything`. Each `applications.<name>.enable` defaults false. `applications.all`
 is convenience defaults only; explicit false wins:
 
 ```nix
@@ -34,9 +34,11 @@ badwater.ai.artcraft = {
 
 `mcp.enable` is optional, independent of installation. It defaults to verified
 selected companions; `mcp.applications` narrows that set. ArtCraft has no verified
-companion MCP and explicit registration fails. Twelve native interfaces have
-initialize/list/meaningful-operation proof; no GUI bridge/credentials are needed
-for those operations. See artcraft-nix's capability matrix for scoped format claims.
+companion MCP and explicit registration fails. The private namespace allowlist
+remains the original twelve interfaces; new installable CLIs do not implicitly
+extend it. Craft Anything uses its [separate disconnected Pi integration](craft-anything.md).
+Exact-release runtime coverage belongs to the producer's validation/capability matrix,
+not historical proof attributed to updated binaries.
 The launcher uses private per-application HOME/XDG/output state and no network/live
 GUI/config/auth. Raw roots are read-only; native writes belong to per-app derived
 state. Startup/list does not invoke analysis/models/edit/export. Native informational
@@ -84,7 +86,7 @@ Additional MCP names are unique after builtin '-'/'_' normalization. Identical
 Pi package name/output pairs deduplicate; conflicting same-name outputs fail.
 The builtin Graphify/web-search identities cannot be replaced by additions.
 
-The video wrapper also routes selected verified apps through `native_catalog`/`native_batch`, without enabling extra direct servers or GUI bridges. ArtCraft remains install-only. Native film plans can add effects/graphics/captions/transitions; Pi's packaged active-model tool and budgeted full-recording visual sweep support context-based planning. The default sweep is every15 seconds with240 total frame attachments per asset; sharing and budget increases require user permission. Other consumers still default to FilmCraft/SoundCraft only; `videoEditing.editorial.enable = true` additively selects EffectCraft and rejects an explicit false override. `asrModel = "small.en"` selects the larger immutable English model; tiny.en remains the default. `effectAssetLimitMiB` bounds each generated intermediate. Heavy explicitly selects editorial mode, small.en, a3600-second worker deadline and all thirteen apps. Model selection affects only local ASR, not Pi chat/auth. New word/context/batch tools preserve consent and final approval; policy activation never scans media, renders or calls providers.
+The video wrapper also routes selected verified apps through `native_catalog`/`native_batch`, without enabling extra direct servers or GUI bridges. ArtCraft remains install-only. Native film plans can add effects/graphics/captions/transitions; Pi's packaged active-model tool and budgeted full-recording visual sweep support context-based planning. The default sweep is every15 seconds with240 total frame attachments per asset; sharing and budget increases require user permission. Other consumers still default to FilmCraft/SoundCraft only; `videoEditing.editorial.enable = true` additively selects EffectCraft and rejects an explicit false override. `asrModel = "small.en"` selects the larger immutable English model; tiny.en remains the default. `effectAssetLimitMiB` bounds each generated intermediate. Heavy/Spy select editorial mode, small.en, a3600-second worker deadline and the sixteen free apps; non-free ArtCraft stays excluded. Video routing remains restricted to the twelve admitted native backends, not the new general-purpose Craft Anything server. Model selection affects only local ASR, not Pi chat/auth. New word/context/batch tools preserve consent and final approval; policy activation never scans media, renders or calls providers.
 
 For commands, plans, models/cache budgets, supported/unsupported editorial scope,
 consent, security/QC, native acceptance and exact opt-in model validation, see

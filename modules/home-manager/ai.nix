@@ -327,6 +327,7 @@ in {
     ./gitlab.nix
     ./screenshot.nix
     ./artcraft.nix
+    ./craft-anything.nix
     ./video-editing.nix
   ];
 
