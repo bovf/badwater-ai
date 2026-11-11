@@ -37,9 +37,14 @@ devShells.${system}.default
 
 ## Consumer example
 
+The tested AI tooling and complete Craft policy updates are promoted to canonical
+`main` with operator approval. Normal main-push CI synchronizes the source-only
+GitHub/Codeberg mirrors. Feature branches remain historical; no provider, target,
+activation or workflow-resume authority is implied by publication.
+
 ```nix
 inputs.badwater-ai = {
-  url = "git+ssh://git@gitlab.dobryops.com/nix/badwater-ai.git";
+  url = "github:bovf/badwater-ai";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 
