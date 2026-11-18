@@ -329,6 +329,7 @@ in {
     ./artcraft.nix
     ./craft-anything.nix
     ./video-editing.nix
+    ./ux-ui-skills.nix
   ];
 
   config = lib.mkMerge [

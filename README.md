@@ -154,6 +154,16 @@ bounds, package interfaces, browser/auth consent and fake-package/native builtin
 HTTP fixture coverage. Installation is not permission to run a swarm, launch a
 browser, make model requests or contact Context7.
 
+## UX/UI skills (default off)
+
+`badwater.ai.pi.uxUiSkills.enable = true` adds one stable producer skill package
+and its scoped QA runner on Linux, requiring Pi. It exposes 23 `ux-ui-` skills,
+preserves nine user-only flags and omits the three Claude-only workflows. No
+hooks/global instructions/agent profiles/MCP/server or new writer are installed;
+existing preferences and package order remain. Disabled/other-host selections
+stay lazy. The consumer opts in only Heavy/Spy.
+[Commands, boundaries and policy checks](docs/ux-ui-skills.md).
+
 ## OpenAI subscription maximum context
 
 ```nix
