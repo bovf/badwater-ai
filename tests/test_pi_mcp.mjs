@@ -104,11 +104,11 @@ try {
   assert(!notifications.some(n => n.level === 'error' || n.level === 'warning'), JSON.stringify(notifications));
   const names = loaded.extensions.flatMap(e => [...e.tools.keys()]).filter(n => n.startsWith('mcp__'));
   console.log(JSON.stringify({tools: names}));
-  const { createMcpToolName } = await import(pathToFileURL(`${root}/dist/extensions/mcp/tools.js`));
+  const { createMcpToolName } = await import(pathToFileURL(`${root}/../pi-mcp/dist/index.js`));
   assert.equal(createMcpToolName('web-search', 'web_search'), 'mcp__web_search__web_search');
   const graphifySource = fs.readFileSync(`${manifest.graphify.path}/${manifest.graphify.sitePackages}/graphify/serve.py`, 'utf8');
   const graphifyNames = [...graphifySource.matchAll(/types\.Tool\(\s*name="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(graphifyNames.length, 10, 'current installed Graphify tool inventory');
+  assert.equal(graphifyNames.length, 11, 'current installed Graphify tool inventory');
   const expectedNames = [...graphifyNames.map(n => createMcpToolName('graphify', n)), 'mcp__web_search__web_search'];
   if (manifest.rea) {
     const catalog = JSON.parse(fs.readFileSync(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));

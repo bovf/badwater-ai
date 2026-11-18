@@ -14,10 +14,10 @@ assert.equal(process.cwd(), process.env.HOME);
 assert.equal(manifest.homeDir, process.env.HOME);
 assert(manifest.homeDir.startsWith('/tmp/'));
 const core = `${manifest.pi.path}/lib/pi/node_modules/@earendil-works/pi-coding-agent`;
-const { createMcpToolName } = await import(pathToFileURL(`${core}/dist/extensions/mcp/tools.js`));
+const { createMcpToolName } = await import(pathToFileURL(`${core}/../pi-mcp/dist/index.js`));
 const graphSource = await readFile(`${manifest.graphify.path}/${manifest.graphify.sitePackages}/graphify/serve.py`, 'utf8');
 const graphNames = [...graphSource.matchAll(/types\.Tool\(\s*name="([^"]+)"/g)].map(m => m[1]);
-assert.equal(graphNames.length, 10);
+assert.equal(graphNames.length, 11);
 const catalog = JSON.parse(await readFile(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));
 assert.equal(catalog.tools.length, 255);
 const expected = [
@@ -65,7 +65,7 @@ try {
   assert.equal(response.data.commands.filter(c => c.name === 'mcp').length, 1);
   for (const path of paths.filter(p => p !== 'settings.json')) assert.deepEqual(await readFile(`${agent}/${path}`), originals.get(path));
   console.log(JSON.stringify({tools: names, commands: response.data.commands.map(c => c.name)}, null, 2));
-  console.log('PASS actual generated CLI RPC: sole builtin /mcp, complete 240-tool Graphify/search/REA inventory, all selected packages, zero stderr, no tool/model calls');
+  console.log(`PASS actual generated CLI RPC: sole builtin /mcp, complete ${expected.length}-tool Graphify/search/REA inventory, all selected packages, zero stderr, no tool/model calls`);
 } finally {
   clearTimeout(deadline);
   if (child?.exitCode === null && child.signalCode === null) child.kill('SIGKILL');

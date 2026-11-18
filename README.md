@@ -351,7 +351,11 @@ evaluation and the Graphify skill-source check pass. Pi/Graphify remain owned by
 their producer flakes; module defaults, settings, private-file ownership and
 permissions are unchanged. REA integration tests follow its exact 255-entry
 release catalog, without calling new tools or installing optional build-computer
-backends. Consumer-followed generated-resource/RPC acceptance remains separate.
+backends. Pi1.5.2's canonical MCP naming function now comes from its same-host
+`pi-mcp` workspace rather than the former coding-agent internal re-export.
+Graphify0.9.112 exposes eleven source-bound tools (adding `triage_prs`); generated
+fixtures check twelve Graphify/search tools or 267 with REA. No PR/network/REA
+operation is invoked. Consumer-followed acceptance is source/ref-bound separately.
 Push only private `chore/update-ai-tooling-2026-11-18`; no main/mirror publication
 or activation. ArtCraft is held for this AI-only refresh.
 
