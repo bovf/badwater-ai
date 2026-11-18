@@ -10,7 +10,7 @@ pi-nix       -> pi-coding-agent, pi-vim, pi-search, Pi packages, optional REA
 graphify-nix -> graphifyy + local .nix extractor
 ```
 
-`pi-nix` consumes the official Pi 1.5.0 stable-release recipe with the consumer's
+`pi-nix` consumes the official Pi 1.5.2 stable-release recipe with the consumer's
 followed nixpkgs and retains supported schema/Durable/Chord artifacts in the same host.
 Upstream removed experimental server/client/protocol packages; with approval,
 supported native SDK/child lifecycle and bundled CLI RPC replace the retired
@@ -235,7 +235,7 @@ Existing regular MCP private modes are preserved, ownership manifests default to
 Do not put credentials in Nix-store declarations. Invalid schemas/arguments,
 non-store symlinks and hardlinks fail without replacing the original files.
 
-REA 6.8.0 advertises **229 MCP tools / 6 prompts**, not 229 installed backends.
+REA 6.9.0 advertises **255 MCP tools / 6 prompts**, not 229 installed backends.
 The reviewed bundle includes Ghidra/JDK21, Rizin, GNU binutils, process utilities,
 native PTY support and built-in static artifact/JavaScript/Electron/.NET parsers.
 Frida, Android/JADX/Apktool/adb, firmware Binwalk/Unblob, browser, capture/signal,
@@ -305,7 +305,7 @@ nix shell --inputs-from . nixpkgs#python3 --command python3 tests/test_graphify_
 # tests/test_pi_cli_mcp.mjs <manifest> additionally waits for the actual bundled
 # CLI to discover the combined generated Graphify/search/REA inventory over RPC,
 # preserving settings/keybindings/models/MCP bytes (no prompts or REA tool calls).
-# Optional manifest.rea.path in test_pi_mcp.mjs checks the REA skill and all229 installed
+# Optional manifest.rea.path in test_pi_mcp.mjs checks the REA skill and all255 installed
 # catalog names too, without making REA tool calls.
 # Also run pi-nix/tests/bundled-cli.mjs <pi-output> --existing-settings in
 # the fixture HOME/cwd: it retains generated policy and temporarily adds a probe.
@@ -345,7 +345,17 @@ Pi `1.0.0` sanitizes hyphens in tool names: the unchanged `web-search` server
 exports `mcp__web_search__web_search`. A successful local flake check alone is not
 evidence that those external packages work together.
 
-Current dependency/contract audit (2026-11-05): the sole nixpkgs input advances
+Current private update (2026-11-18): the sole nixpkgs input advances to
+`e21fec321d73511849707a7585e4ea155ee4bf40`. Native policy checks, all-system
+evaluation and the Graphify skill-source check pass. Pi/Graphify remain owned by
+their producer flakes; module defaults, settings, private-file ownership and
+permissions are unchanged. REA integration tests follow its exact 255-entry
+release catalog, without calling new tools or installing optional build-computer
+backends. Consumer-followed generated-resource/RPC acceptance remains separate.
+Push only private `chore/update-ai-tooling-2026-11-18`; no main/mirror publication
+or activation. ArtCraft is held for this AI-only refresh.
+
+Historical dependency/contract audit (2026-11-05): the sole nixpkgs input advances
 to `13e53762c5afaf384d4614e94527a9ccfafe41d0`. No module defaults, model choices,
 private credential handling, stable link ownership or MCP permissions change.
 Package-owner tests pass against Pi1.5.0/Archimedes2.13.0/Graphify0.9.103 and the
