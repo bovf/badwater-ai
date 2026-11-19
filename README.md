@@ -176,12 +176,16 @@ badwater.ai.pi = {
 ```
 
 This consumes `pi-nix`'s `pi-coding-agent.openaiCodexContextWindows` metadata:
-the eight reviewed high-context metadata entries retain 1,050,000 context tokens
+the ten reviewed high-context metadata entries retain 1,050,000 context tokens
 under `openai` and legacy `openai-codex`; retired Spark keeps its 128k declaration.
 The stable Pi1.5 subscription catalog no longer lists Spark or GPT-5.5: unchanged
 metadata does not resurrect missing/retired models or change catalog availability.
 Newly packaged GPT6.1 Terra retains its release-owned API272k/Codex500k limits
-and ordinary compaction, outside the unchanged nine-entry override map. Other
+and ordinary compaction, outside the override map. GPT6.2 Astra and Sol now join
+the reviewed map at 1,050,000 after official model-card/Codex-source review; their
+272k/500k catalog defaults are not maximums. Older release catalogs do not acquire
+invented models: overrides apply when Pi discovers those IDs through its normal
+newer cached catalog. Other
 provider/model metadata, classifier models and authentication remain unchanged.
 An older/custom Pi package without the metadata fails the module assertion.
 
@@ -194,7 +198,7 @@ sessions or application data. Invalid JSON/schema, symlinks and hardlinks fail
 closed without replacing the files (JSON-with-comments must be repaired
 explicitly). Nothing reads or changes `auth.json`.
 
-Per-model compaction reserves 150,000 tokens for the eight 1.05M models, so the
+Per-model compaction reserves 150,000 tokens for the ten 1.05M models, so the
 threshold is approximately 900,000; ordinary `keepRecentTokens`, compaction
 settings and other models retain their previous behavior. Explicit per-model
 `extraSettings.compaction.modelOverrides` take precedence. The option does not

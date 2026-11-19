@@ -63,6 +63,37 @@ class ContextMerge(unittest.TestCase):
         self.assertEqual(self.contents(), original)
         self.assertEqual(json.loads(self.owner.read_text()), {"version": 1, "previous": {}})
 
+    def test_gpt62_expansion_preserves_fields_modes_and_restores_defaults(self):
+        original = {"providers": {
+            "openai": {"apiKey": "synthetic-private", "modelOverrides": {
+                "gpt-6.2-astra": {"contextWindow": 272000, "maxTokens": 128000},
+                "gpt-6.2-sol": {"maxTokens": 128000}, "unrelated": {"contextWindow": 42}}},
+            "openai-codex": {"modelOverrides": {"gpt-6.2-sol": {"contextWindow": 500000, "input": ["text", "image"]}}},
+        }, "metadata": {"retain": True}}
+        self.put(original)
+        self.target.chmod(0o600)
+        auth = self.target.parent / "auth.json"
+        auth.write_bytes(b"synthetic untouched auth fixture")
+        self.apply()
+        previous = self.contents()
+        expanded = json.loads(json.dumps(self.desired))
+        for provider in m.PROVIDERS:
+            for model in ["gpt-6.2-astra", "gpt-6.2-sol"]:
+                expanded[provider]["modelOverrides"][model] = {"contextWindow": 1050000}
+        self.apply(expanded)
+        expected = json.loads(json.dumps(previous))
+        for provider in m.PROVIDERS:
+            for model in ["gpt-6.2-astra", "gpt-6.2-sol"]:
+                expected["providers"][provider]["modelOverrides"].setdefault(model, {})["contextWindow"] = 1050000
+        self.assertEqual(self.contents(), expected)
+        self.assertEqual(self.target.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn("synthetic-private", self.owner.read_text())
+        self.assertEqual(auth.read_bytes(), b"synthetic untouched auth fixture")
+        self.apply(self.desired)
+        self.assertEqual(self.contents(), previous)
+        self.apply({})
+        self.assertEqual(self.contents(), original)
+
     def test_catalog_change_restores_removed_model_and_keeps_first_original(self):
         self.put({"providers": {"openai": {"modelOverrides": {"gpt-6.1-sol": {"contextWindow": 500000}}}}})
         self.apply()
