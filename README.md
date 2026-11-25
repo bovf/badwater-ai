@@ -273,7 +273,8 @@ backend availability.
 ## Private update candidate (2026-11-25)
 
 Refresh the sole nixpkgs input to `619c39f6eac5d1ed6b8f073a9414baf7034b2356`.
-Pi 1.6.1 consumer fixtures expect the exact REA 6.10.1 catalog. No policy or
+Pi 1.6.1 consumer fixtures expect the exact REA 6.10.1 catalog and 12 Graphify
+0.9.120 tools, including the new read-only `affected` traversal. No policy or
 default changes: the 23 UX/UI skills, max-context opt-in, sole MCP writer,
 Craft Anything Clean room/eight-read allowlist and disabled connection are retained.
 Only the private `chore/update-ai-craft-2026-11-25` branch is published.

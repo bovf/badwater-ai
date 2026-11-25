@@ -17,7 +17,7 @@ const core = `${manifest.pi.path}/lib/pi/node_modules/@earendil-works/pi-coding-
 const { createMcpToolName } = await import(pathToFileURL(`${core}/../pi-mcp/dist/index.js`));
 const graphSource = await readFile(`${manifest.graphify.path}/${manifest.graphify.sitePackages}/graphify/serve.py`, 'utf8');
 const graphNames = [...graphSource.matchAll(/types\.Tool\(\s*name="([^"]+)"/g)].map(m => m[1]);
-assert.equal(graphNames.length, 11);
+assert.equal(graphNames.length, 12);
 const catalog = JSON.parse(await readFile(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));
 assert.equal(catalog.tools.length, 263);
 const expected = [
@@ -37,7 +37,8 @@ let child;
 let exited;
 let deadline;
 try {
-  child = spawn(`${manifest.pi.path}/bin/pi`, ['--offline', '--mode', 'rpc', '--no-session', '--approve'], {stdio: ['pipe', 'pipe', 'pipe']});
+  // Select catalog metadata explicitly, without credentials or a prompt.
+  child = spawn(`${manifest.pi.path}/bin/pi`, ['--offline', '--mode', 'rpc', '--no-session', '--approve', '--model', 'openai/gpt-6.1-sol'], {stdio: ['pipe', 'pipe', 'pipe']});
   exited = once(child, 'exit');
   let stderr = '';
   const records = [];
