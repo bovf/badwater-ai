@@ -249,13 +249,14 @@ Existing regular MCP private modes are preserved, ownership manifests default to
 Do not put credentials in Nix-store declarations. Invalid schemas/arguments,
 non-store symlinks and hardlinks fail without replacing the original files.
 
-REA 6.9.0 advertises **255 MCP tools / 6 prompts**, not 229 installed backends.
-The reviewed bundle includes Ghidra/JDK21, Rizin, GNU binutils, process utilities,
+REA 6.10.1 advertises **263 MCP tools / 6 prompts**, not 263 installed backends.
+The reviewed bundle includes Ghidra 12.2/JDK25, Rizin, GNU binutils, process utilities,
 native PTY support and built-in static artifact/JavaScript/Electron/.NET parsers.
 Frida, Android/JADX/Apktool/adb, firmware Binwalk/Unblob, browser, capture/signal,
 pwntools/pwndbg/GDB and proprietary Hopper/IDA/Kuna/JEB backends are omitted;
 no credentials, proprietary licenses or backend downloads are supplied. Compact
-input schemas and full output schemas are upstream defaults. Large catalogs use
+input schemas are retained; REA 6.10 omits output schemas by default and offers
+a separate compact output profile. Large catalogs use
 Pi codemode by default; an explicit `defaultTools` excluding codemode requires a
 different exposure or an explicit `+codemode` choice, never a silent override.
 
@@ -268,6 +269,14 @@ can itself contain private/proprietary content. A catalog entry or an installed
 capture-capable utility grants no permission to use it. Offline synthetic
 initialize/list/startup checks establish neither live-target safety nor omitted
 backend availability.
+
+## Private update candidate (2026-11-25)
+
+Refresh the sole nixpkgs input to `619c39f6eac5d1ed6b8f073a9414baf7034b2356`.
+Pi 1.6.1 consumer fixtures expect the exact REA 6.10.1 catalog. No policy or
+default changes: the 23 UX/UI skills, max-context opt-in, sole MCP writer,
+Craft Anything Clean room/eight-read allowlist and disabled connection are retained.
+Only the private `chore/update-ai-craft-2026-11-25` branch is published.
 
 ## Graphify integration
 

@@ -19,7 +19,7 @@ const graphSource = await readFile(`${manifest.graphify.path}/${manifest.graphif
 const graphNames = [...graphSource.matchAll(/types\.Tool\(\s*name="([^"]+)"/g)].map(m => m[1]);
 assert.equal(graphNames.length, 11);
 const catalog = JSON.parse(await readFile(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));
-assert.equal(catalog.tools.length, 255);
+assert.equal(catalog.tools.length, 263);
 const expected = [
   ...graphNames.map(n => createMcpToolName('graphify', n)),
   createMcpToolName('web-search', 'web_search'),
