@@ -270,14 +270,22 @@ capture-capable utility grants no permission to use it. Offline synthetic
 initialize/list/startup checks establish neither live-target safety nor omitted
 backend availability.
 
-## Private update candidate (2026-11-25)
+## Private update candidate (2026-11-29)
+
+The sole nixpkgs input advances to `9de57ddbd4f8f6001f08020a2db0187e2e499888`.
+The Pi 1.7.0 fixtures check Graphify 0.9.123's 13 source-owned tools, including
+`import_cycles`. Taste and Cook use the existing `badwater.ai.pi.packages`
+interface; there is no new policy option, extension or MCP writer.
+Only the private `chore/update-pi-tooling-2026-11-29` candidate is in scope.
+
+## Accepted update snapshot (2026-11-25)
 
 Refresh the sole nixpkgs input to `619c39f6eac5d1ed6b8f073a9414baf7034b2356`.
 Pi 1.6.1 consumer fixtures expect the exact REA 6.10.1 catalog and 12 Graphify
 0.9.120 tools, including the new read-only `affected` traversal. No policy or
 default changes: the 23 UX/UI skills, max-context opt-in, sole MCP writer,
 Craft Anything Clean room/eight-read allowlist and disabled connection are retained.
-Only the private `chore/update-ai-craft-2026-11-25` branch is published.
+Originally tested privately, then promoted through normal mirror CI after acceptance.
 
 ## Graphify integration
 

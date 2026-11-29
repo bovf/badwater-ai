@@ -108,7 +108,8 @@ try {
   assert.equal(createMcpToolName('web-search', 'web_search'), 'mcp__web_search__web_search');
   const graphifySource = fs.readFileSync(`${manifest.graphify.path}/${manifest.graphify.sitePackages}/graphify/serve.py`, 'utf8');
   const graphifyNames = [...graphifySource.matchAll(/types\.Tool\(\s*name="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(graphifyNames.length, 12, 'current installed Graphify tool inventory');
+  assert.equal(graphifyNames.length, 13, 'current installed Graphify tool inventory');
+  assert(graphifyNames.includes('import_cycles'), 'updated Graphify import-cycle inventory');
   const expectedNames = [...graphifyNames.map(n => createMcpToolName('graphify', n)), 'mcp__web_search__web_search'];
   if (manifest.rea) {
     const catalog = JSON.parse(fs.readFileSync(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));
