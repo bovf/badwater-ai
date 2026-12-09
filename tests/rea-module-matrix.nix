@@ -50,7 +50,7 @@
         packages = map (name: {
           inherit name;
           package = inputs.pi-nix.packages.${system}.${name};
-        }) ["pi-archimedes" "pi-subagents" "remote-pi" "plannotator-pi-extension" "ponytail" "pi-wait-what" "pi-lsp" "pi-chrome-devtools" "pi-btw" "pi-goal" "rpiv-todo" "hunk-review"];
+        }) ["pi-archimedes" "pi-subagents" "remote-pi" "ponytail" "pi-wait-what" "pi-lsp" "pi-chrome-devtools" "pi-btw" "pi-goal" "rpiv-todo" "hunk-review"];
       };
     };
   };

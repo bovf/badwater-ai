@@ -15,7 +15,7 @@ const sdk = await import(pathToFileURL(`${root}/dist/index.js`));
 const { builtInExtensions } = await import(pathToFileURL(`${root}/dist/extensions/index.js`));
 const agentDir = `${process.env.HOME}/.pi/agent`;
 const settings = JSON.parse(fs.readFileSync(`${agentDir}/settings.json`, 'utf8'));
-assert.equal(settings['archimedes.mcp'].enabled, false);
+if (manifest.packages['pi-archimedes']) assert.equal(settings['archimedes.mcp'].enabled, false);
 assert(!settings.extensions?.includes('-builtin:mcp'));
 assert(!fs.lstatSync(`${agentDir}/settings.json`).isSymbolicLink());
 assert(!fs.lstatSync(`${agentDir}/keybindings.json`).isSymbolicLink());
@@ -47,33 +47,39 @@ if (manifest.rea) {
   assert(reaSkill.includes('without separate explicit approval'));
 }
 const arch = loaded.extensions.find(e => e.path.includes('/pi-archimedes'));
-assert(arch);
-const starts = arch.handlers.get('session_start');
-// Execute the actual lazy handler: older Archimedes gates MCP here; 2.9
-// removes that component entirely. Neither may take ownership from builtin MCP.
-await starts.at(-1)({type: 'session_start'}, {hasUI: false});
-assert(!arch.tools.has('mcp'));
-assert(!arch.commands.has('mcp'));
-assert(arch.tools.has('manage_todo_list'));
-assert(!arch.tools.has('subagent'));
-const archSource = fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/src/index.ts`, 'utf8');
-assert(archSource.includes('false /* Pi core owns clipboard image handling. */'));
-assert(archSource.includes('false /* pi-subagents owns delegation. */'));
-const archManifest = JSON.parse(fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/package.json`, 'utf8'));
-if (!archManifest.dependencies?.['@pi-archimedes/mcp']) {
-  assert(!archSource.includes('@pi-archimedes/mcp'));
-  assert(!archSource.includes('registerMcp'));
-  const plugins = fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/src/plugins.ts`, 'utf8');
-  assert(!plugins.includes('@pi-archimedes/mcp'));
-  assert(!plugins.includes('archimedes.mcp'));
-  console.log('PASS: installed Archimedes has no MCP component; historical disabled gate not exercised');
+if (manifest.packages['pi-archimedes']) {
+  assert(arch);
+  const starts = arch.handlers.get('session_start');
+  // Execute the actual lazy handler: older Archimedes gates MCP here; 2.9
+  // removes that component entirely. Neither may take ownership from builtin MCP.
+  await starts.at(-1)({type: 'session_start'}, {hasUI: false});
+  assert(!arch.tools.has('mcp'));
+  assert(!arch.commands.has('mcp'));
+  assert(arch.tools.has('manage_todo_list'));
+  assert(!arch.tools.has('subagent'));
+  const archSource = fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/src/index.ts`, 'utf8');
+  assert(archSource.includes('false /* Pi core owns clipboard image handling. */'));
+  assert(archSource.includes('false /* pi-subagents owns delegation. */'));
+  const archManifest = JSON.parse(fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/package.json`, 'utf8'));
+  if (!archManifest.dependencies?.['@pi-archimedes/mcp']) {
+    assert(!archSource.includes('@pi-archimedes/mcp'));
+    assert(!archSource.includes('registerMcp'));
+    const plugins = fs.readFileSync(`${manifest.packages['pi-archimedes'].path}/src/plugins.ts`, 'utf8');
+    assert(!plugins.includes('@pi-archimedes/mcp'));
+    assert(!plugins.includes('archimedes.mcp'));
+    console.log('PASS: installed Archimedes has no MCP component; historical disabled gate not exercised');
+  }
+} else {
+  assert(!arch);
+  assert(!settings['archimedes.mcp']);
+  assert.equal(loaded.extensions.some(e => e.commands.has('open-tui')), Boolean(manifest.packages['pi-open-tui']));
 }
 assert.deepEqual(loaded.extensions.filter(e => e.commands.has('mcp')).map(e => e.path), ['builtin:mcp']);
 const commit = loaded.extensions.find(e => e.path.endsWith('badwater-commit-rules.ts'));
 const rules = await commit.handlers.get('before_agent_start')[0]({systemPrompt: 'base'}, {});
 assert(rules.systemPrompt.startsWith('base'));
 assert(rules.systemPrompt.includes('Do not add Co-authored-by'));
-console.log(`PASS: ${loaded.extensions.length} CLI-equivalent factories; resources; actual Archimedes lazy handler; exactly one /mcp owner`);
+console.log(`PASS: ${loaded.extensions.length} CLI-equivalent factories; resources; selected UI checked; exactly one /mcp owner`);
 
 // Real SDK session with the already loaded CLI MCP/discovery factories only.
 // Explicit static inert model avoids default model/credential availability selection.

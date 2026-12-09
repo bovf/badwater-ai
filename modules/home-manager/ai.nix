@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }: let
@@ -28,6 +29,9 @@
       models = lib.mapAttrs buildModel cfg.opencode.ollama.models;
     };
   };
+
+  openCodePackage = config.programs.opencode.package;
+  openCode2 = options.programs.opencode ? cli && (openCodePackage == null || lib.versionAtLeast (lib.getVersion openCodePackage) "2.0.0");
 
   piExtensions = lib.optionals cfg.pi.vim.modal.enable ["${cfg.pi.vim.modal.package}"];
 
@@ -71,16 +75,6 @@
       defaultTools = ["+codemode"];
     }
     // cfg.pi.extraSettings
-    // lib.optionalAttrs cfg.pi.seniorSwarm.enable {
-      # Explicit settings (including role models/browserCommand) win recursively.
-      badwaterSeniorSwarm = lib.recursiveUpdate {
-        inherit (cfg.pi.seniorSwarm) maxConcurrent maxAgents maxRepairCycles roleModels;
-        browserCommand =
-          if cfg.pi.seniorSwarm.browser.enable && cfg.pi.seniorSwarm.browser.package != null
-          then "${cfg.pi.seniorSwarm.browser.package}/bin/badwater-senior-swarm-browser"
-          else null;
-      } (cfg.pi.extraSettings.badwaterSeniorSwarm or {});
-    }
     // lib.optionalAttrs cfg.pi.openai.maxContext {
       compaction = lib.recursiveUpdate {modelOverrides = openaiCompaction;} (cfg.pi.extraSettings.compaction or {});
     }
@@ -322,27 +316,26 @@
 in {
   imports = [
     ./options.nix
+    ./rpiv.nix
     ./rea.nix
-    ./badwater-senior-swarm.nix
     ./gitlab.nix
     ./screenshot.nix
     ./artcraft.nix
     ./craft-anything.nix
-    ./video-editing.nix
     ./ux-ui-skills.nix
   ];
 
   config = lib.mkMerge [
     (lib.mkIf cfg.opencode.enable {
-      programs.opencode = {
-        enable = true;
-        settings = {
-          provider = ollamaProvider;
+      programs.opencode =
+        {
+          enable = true;
+          settings.provider = ollamaProvider;
+          tui = lib.mkIf (!openCode2) {theme = cfg.opencode.theme;};
+        }
+        // lib.optionalAttrs (options.programs.opencode ? cli) {
+          cli = lib.mkIf openCode2 {theme.name = cfg.opencode.theme;};
         };
-        tui = {
-          theme = cfg.opencode.theme;
-        };
-      };
 
       home.shellAliases = lib.mkIf cfg.opencode.ollama.enable {
         ollama-start = ''
@@ -371,7 +364,8 @@ in {
     })
 
     (lib.mkIf cfg.pi.enable {
-      home.packages = [cfg.pi.package];
+      # Only selected packages may opt their companion CLI into this Pi home.
+      home.packages = [cfg.pi.package] ++ lib.concatMap (p: p.package.piHomePackages or []) cfg.pi.packages;
       home.file = piPackageFiles;
 
       # Activation copy (not home.file symlink) — pi mutates settings.json at

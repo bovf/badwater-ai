@@ -244,7 +244,7 @@
       theme = lib.mkOption {
         type = lib.types.str;
         default = "catppuccin";
-        description = "opencode TUI theme. Available: opencode, catppuccin, catppuccin-macchiato, tokyonight, everforest, ayu, gruvbox, kanagawa, nord, matrix, one-dark, system.";
+        description = "OpenCode terminal theme (cli.theme.name on v2, tui.theme on v1). Available: opencode, catppuccin, catppuccin-macchiato, tokyonight, everforest, ayu, gruvbox, kanagawa, nord, matrix, one-dark, system.";
       };
 
       graphify = {

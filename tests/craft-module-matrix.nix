@@ -25,12 +25,6 @@
         extra
       ];
     };
-  workflow = {
-    badwater.ai.pi = {
-      enable = true;
-      videoEditing.enable = true;
-    };
-  };
   gridMcp = {
     badwater.ai = {
       pi.enable = true;
@@ -38,6 +32,16 @@
         enable = true;
         applications.gridcraft.enable = true;
         mcp.enable = true;
+      };
+    };
+  };
+  fixture = exposure: {
+    badwater.ai.pi = {
+      enable = true;
+      mcpServers.fixture = {
+        command = "/nix/store/fixture/bin/server";
+        args = [];
+        inherit exposure;
       };
     };
   };
@@ -63,44 +67,11 @@
         applications.artcraft.enable = false;
       };
     };
-    video = workflow;
-    videoEditorial = {
-      imports = [workflow];
-      badwater.ai.pi.videoEditing = {
-        editorial.enable = true;
-        asrModel = "small.en";
-      };
-    };
-    videoExcludedEffect = {
-      imports = [workflow];
-      badwater.ai.pi.videoEditing.editorial.enable = true;
-      badwater.ai.artcraft.applications.effectcraft.enable = false;
-    };
-    workflowMcpOff = {
-      imports = [workflow];
-      badwater.ai.pi.videoEditing.mcp.enable = false;
-    };
-    videoCustomDirectories = {
-      imports = [workflow];
-      badwater.ai.pi.videoEditing = {
-        readRoots = ["/fixture/home/Raw media; $(touch INJECTED)"];
-        writeRoot = "/fixture/home/Custom projects' directory";
-      };
-    };
     onlyCraftMcp = gridMcp;
-    onlyNew = {
-      badwater.ai.pi = {
-        enable = true;
-        mcpServers.fixture = {
-          command = "/nix/store/fixture/bin/server";
-          args = [];
-          exposure = "codemode";
-        };
-      };
-    };
+    onlyNew = fixture "codemode";
     piOff = {badwater.ai.pi.enable = false;};
     preserveBuiltins = {
-      imports = [workflow];
+      imports = [cases.onlyNew];
       badwater.ai = {
         graphify = {
           enable = true;
@@ -166,7 +137,7 @@
       };
     };
     explicitTools = {
-      imports = [workflow];
+      imports = [cases.onlyNew];
       badwater.ai.pi.extraSettings.defaultTools = ["read"];
     };
     implicitExposureTools = {
@@ -177,32 +148,26 @@
       };
     };
     deferredExplicitTools = {
-      imports = [workflow];
+      imports = [(fixture "deferred")];
       badwater.ai.pi = {
-        videoEditing.mcp.exposure = "deferred";
         extraSettings.defaultTools = ["read" "+tool_search"];
       };
     };
     directExplicitTools = {
-      imports = [workflow];
+      imports = [(fixture "direct")];
       badwater.ai.pi = {
-        videoEditing.mcp.exposure = "direct";
         extraSettings.defaultTools = ["read"];
       };
     };
     hiddenExplicitTools = {
-      imports = [workflow];
+      imports = [(fixture "hidden")];
       badwater.ai.pi = {
-        videoEditing.mcp.exposure = "hidden";
         extraSettings.defaultTools = ["read"];
       };
     };
     both = {
       badwater.ai = {
-        pi = {
-          enable = true;
-          videoEditing.enable = true;
-        };
+        pi.enable = true;
         artcraft = {
           enable = true;
           applications.all = true;
@@ -222,15 +187,6 @@
           };
         };
       };
-    };
-    videoExcludedSound = {
-      imports = [workflow];
-      badwater.ai.artcraft.applications.soundcraft.enable = false;
-    };
-    videoPiOff = {badwater.ai.pi.videoEditing.enable = true;};
-    missingRuntime = {
-      imports = [workflow];
-      badwater.ai.pi.videoEditing.package = null;
     };
   };
   summarize = h: let
@@ -252,18 +208,7 @@
       servers = c.badwater.ai.pi.mcpServers;
       mcp = c.home.activation.badwaterPiMcp.data;
       mcpContext = builtins.getContext c.home.activation.badwaterPiMcp.data;
-      videoDirectories = {
-        inherit (c.badwater.ai.pi.videoEditing) readRoots writeRoot;
-        script =
-          if c.home.activation ? badwaterVideoDirectories
-          then c.home.activation.badwaterVideoDirectories.data
-          else null;
-        context =
-          if c.home.activation ? badwaterVideoDirectories
-          then builtins.getContext c.home.activation.badwaterVideoDirectories.data
-          else {};
-        activationLibrary = "${inputs.home-manager}/lib/bash/home-manager.sh";
-      };
+      activationLibrary = "${inputs.home-manager}/lib/bash/home-manager.sh";
       settings =
         if c.badwater.ai.pi.enable
         then c.home.activation.badwaterPiSettings.data

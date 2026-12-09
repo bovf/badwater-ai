@@ -57,16 +57,15 @@ inputs.badwater-ai.homeManagerModules.default
 ```nix
 badwater.ai.pi = {
   enable = true;
-  vim.modal.enable = false; # Archimedes Core provides the editor UI
+  vim.modal.enable = false;
   webSearch.enable = true;
   settings.commitRules = true;
 
   packages = with pkgs.piPackages; [
     hunk-review
-    pi-archimedes
+    pi-open-tui
     pi-subagents
     remote-pi
-    plannotator-pi-extension
     ponytail
     pi-wait-what
     pi-lsp
@@ -76,6 +75,8 @@ badwater.ai.pi = {
   ];
 };
 ```
+
+OpenCode 2 terminal themes use `programs.opencode.cli.theme.name`; OpenCode 1 retains `tui.theme`. Provider and Graphify settings stay in `opencode.json`. This does not change `mutableSettings` or overwrite an existing user-owned CLI file.
 
 Pi packages are exposed to Pi through stable Home Manager symlinks:
 
@@ -126,33 +127,13 @@ native HTTPS MCP entry with exact read-tool overrides. Explicit host and human
 authorization are required; no credentials, global GLab configuration or second
 MCP owner are written. [Options, permissions and validation](docs/gitlab.md).
 
-## Badwater Senior Swarm (default off)
+### Per-home RPIV selections
 
-```nix
-badwater.ai.pi = {
-  enable = true;
-  seniorSwarm.enable = true; # adds badwater-senior-swarm + existing pi-subagents, deduplicated
-  # seniorSwarm.maxConcurrent = 6; seniorSwarm.maxAgents = 32; seniorSwarm.maxRepairCycles = 2;
-  # seniorSwarm.roleModels = {}; # inherit parent models unless explicitly selected
-  # seniorSwarm.browser.enable = false; # Linux default on; other platforms off
-  # seniorSwarm.context7.enable = false; # defaults on with swarm, via sole MCP owner
-};
-```
+`badwater.ai.pi.rpiv.todo.enable` adds the standalone Todo package. Independent default-off switches exist for `rpiv.ask-user-question.enable`, `rpiv.btw.enable`, `rpiv.skills.changelog.enable`, and `rpiv.skills.create-handoff.enable`. Selecting RPIV BTW and `pi-btw` together is an error. Disabled components do not force a package or write configuration. Voice and the workflow/telemetry suite are not part of this module.
 
-Consumers supply `pkgs.badwater-senior-swarm`, existing `pkgs.piPackages.pi-subagents`,
-and on Linux `pkgs.badwater-senior-swarm-browser`. No global subagent configuration or
-provider/model choice is replaced. Explicit `extraSettings.badwaterSeniorSwarm` wins
-recursively over option-generated defaults, including the absolute browser
-command. Context7 is an HTTPS/codemode declaration, not an OAuth/network action.
-The existing additive/dry-run-aware `badwaterPiMcp` alone owns registration;
-Graphify/web/REA/context and opaque private auth remain intact. Managed MCP now
-supports mutually exclusive stdio and HTTP/streamable-http, strict credential-free
-URLs, identity conflicts and owned transport migrations.
+## Retired integrations
 
-See [swarm policy, schema, precedence and offline checks](docs/badwater-senior-swarm.md) for
-bounds, package interfaces, browser/auth consent and fake-package/native builtin
-HTTP fixture coverage. Installation is not permission to run a swarm, launch a
-browser, make model requests or contact Context7.
+Senior Swarm is retired. The module no longer installs its controller, browser or Context7 entry. Normal `pi-subagents` and the separate screenshot integration are unchanged. No activation removes private swarm state.
 
 ## UX/UI skills (default off)
 
@@ -555,12 +536,9 @@ the sidecar initialized by our preamble. These are audit versions, not new pins
 or claims about the consumer's installed versions. Newly offered upstream
 extras/parsers are not automatically enabled or added to this module's options.
 
-## Craft selections and Pi editing
+## Craft selections
 
-See [composable modules and single MCP ownership](docs/craft-video.md). Exact native apps remain producer-owned; only verified interfaces are registered, and disable never deletes user data.
-Enabled video editing creates `~/Videos/Raw` and `~/Videos/BadwaterAI/Projects`
-on Home Manager activation. New projects are saved under the latter; existing
-projects in the previous XDG location are neither moved nor deleted.
+The standalone Craft applications and their opt-in, sandboxed native MCP launcher remain available. The retired Pi video workflow no longer installs a package, registers an MCP server, or creates media directories. No existing project, recording or cache is removed.
 
 ### Craft Anything (default off)
 
@@ -571,8 +549,4 @@ sole existing MCP owner; writes/provider/setup/unknown tools stay hidden.
 Installation is not permission to inspect targets, share evidence, use accounts
 or run rebuilds. [Configuration, permissions and checks](docs/craft-anything.md).
 The suite registry now includes seventeen apps, but installation does not expand
-the twelve admitted private-namespace video/Craft backends.
-
-### Editorial video policy
-
-`badwater.ai.pi.videoEditing.editorial.enable = true` selects native EffectCraft additively (explicit false overrides still fail the dependency assertion). `asrModel = "small.en"` selects immutable local CPU weights, not a Pi chat model. `effectAssetLimitMiB` bounds generated media; local analysis never authorizes model sharing/final exports. [Workflow policy](docs/craft-video.md).
+the twelve admitted private-namespace Craft backends.
