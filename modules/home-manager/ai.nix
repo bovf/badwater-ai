@@ -318,6 +318,7 @@ in {
     ./options.nix
     ./rpiv.nix
     ./rea.nix
+    ./kicad-workflow.nix
     ./gitlab.nix
     ./screenshot.nix
     ./artcraft.nix

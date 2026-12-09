@@ -113,6 +113,10 @@ connection timing. The additive default preserves Pi's normal tools; an explicit
 `extraSettings.defaultTools` still wins. Users intentionally disabling codemode
 should select Chrome's direct/lazy exposure. No browser is launched at startup.
 
+## KiCad workflow (default off)
+
+[KiCad workflow options](docs/kicad-workflow.md) independently select a local CLI, Pi/OpenCode skills, and an optional project-scoped read-only stdio connection. The consumer supplies the workflow overlay and selects the host; no KiCad input, credentials, or new MCP writer belongs in this flake.
+
 ## Screenshot evidence (default off)
 
 `badwater.ai.pi.screenshot.enable` selects the Linux skill/CLI and passive stdio
