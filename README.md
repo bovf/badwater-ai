@@ -10,7 +10,7 @@ pi-nix       -> pi-coding-agent, pi-vim, pi-search, Pi packages, optional REA
 graphify-nix -> graphifyy + local .nix extractor
 ```
 
-`pi-nix` consumes the official Pi 1.5.2 stable-release recipe with the consumer's
+`pi-nix` consumes the official Pi 1.8.0 stable-release recipe with the consumer's
 followed nixpkgs and retains supported schema/Durable/Chord artifacts in the same host.
 Upstream removed experimental server/client/protocol packages; with approval,
 supported native SDK/child lifecycle and bundled CLI RPC replace the retired
@@ -249,13 +249,13 @@ Existing regular MCP private modes are preserved, ownership manifests default to
 Do not put credentials in Nix-store declarations. Invalid schemas/arguments,
 non-store symlinks and hardlinks fail without replacing the original files.
 
-REA 6.10.1 advertises **263 MCP tools / 6 prompts**, not 263 installed backends.
+REA 7.0.0 advertises **274 MCP tools / 6 prompts**, not 274 installed backends.
 The reviewed bundle includes Ghidra 12.2/JDK25, Rizin, GNU binutils, process utilities,
 native PTY support and built-in static artifact/JavaScript/Electron/.NET parsers.
 Frida, Android/JADX/Apktool/adb, firmware Binwalk/Unblob, browser, capture/signal,
 pwntools/pwndbg/GDB and proprietary Hopper/IDA/Kuna/JEB backends are omitted;
 no credentials, proprietary licenses or backend downloads are supplied. Compact
-input schemas are retained; REA 6.10 omits output schemas by default and offers
+input schemas are retained; REA 7 omits output schemas by default and offers
 a separate compact output profile. Large catalogs use
 Pi codemode by default; an explicit `defaultTools` excluding codemode requires a
 different exposure or an explicit `+codemode` choice, never a silent override.
@@ -270,7 +270,15 @@ capture-capable utility grants no permission to use it. Offline synthetic
 initialize/list/startup checks establish neither live-target safety nor omitted
 backend availability.
 
-## Private update candidate (2026-11-29)
+## Local update candidate (2026-12-09)
+
+Owner nixpkgs advances to `81aaf405385a4a2b475fa9983647adf5e057f87b`.
+The SDK and bundled CLI discovery fixtures expect Graphify 0.9.129's 13 tools
+and REA 7.0.0's exact 274 source-owned catalog entries. REA adds 11 names;
+discovery is not live operation or backend acceptance. No runtime policy,
+permissions, settings ownership, provider defaults, or activation hooks change.
+
+## Historical update candidate (2026-11-29)
 
 The sole nixpkgs input advances to `9de57ddbd4f8f6001f08020a2db0187e2e499888`.
 The Pi 1.7.0 fixtures check Graphify 0.9.123's 13 source-owned tools, including
