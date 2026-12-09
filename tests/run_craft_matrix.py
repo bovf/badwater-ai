@@ -3,8 +3,8 @@
 import argparse,json,os,subprocess,time
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--expression',type=Path,required=True);p.add_argument('--paths',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--nix',default='nix');a=p.parse_args();out=a.output.absolute();assert str(out).startswith('/tmp/') and out.resolve()==out and not out.is_symlink();out.mkdir(mode=0o700);paths=json.loads(a.paths.read_text());env=os.environ.copy()
-negative={'conflictingBuiltin':'must not replace','conflictingPackages':'refers to different outputs','explicitTools':'Codemode MCP exposure requires','implicitExposureTools':'Codemode MCP exposure requires','normalizedNames':'unique after builtin','unsupportedArtMcp':'ArtCraft has no verified'}
-positive=set('disabled elsewhere individual all allExceptArt onlyCraftMcp onlyNew piOff preserveBuiltins identicalPackages deferredExplicitTools directExplicitTools hiddenExplicitTools both'.split());apps=set('artcraft cadcraft deckcraft designcraft effectcraft filmcraft gridcraft lightcraft pdfcraft photocraft soundcraft vectorcraft wordcraft figcraft texturecraft materialcraft craft-anything'.split());receipts=[]
+negative={'conflictingBuiltin':'must not replace','conflictingPackages':'refers to different outputs','explicitTools':'Codemode MCP exposure requires','implicitExposureTools':'Codemode MCP exposure requires','normalizedNames':'unique after builtin','unsupportedArtMcp':'ArtCraft has no verified','oldFigCraftLauncher':'requires the pi-nix launcher with supportsFigCraft'}
+positive=set('disabled elsewhere individual all allExceptArt onlyCraftMcp figCraftMcp onlyNew piOff preserveBuiltins identicalPackages deferredExplicitTools directExplicitTools hiddenExplicitTools both'.split());apps=set('artcraft cadcraft deckcraft designcraft effectcraft filmcraft gridcraft lightcraft pdfcraft photocraft soundcraft vectorcraft wordcraft figcraft texturecraft materialcraft craft-anything'.split());receipts=[]
 def evaluate(label,argument):
  command=[a.nix,'eval','--impure','--json','--file',str(a.expression),'--apply','f: f '+argument];start=time.monotonic()
  try:r=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env,timeout=900);status=r.returncode;stdout=r.stdout;stderr=r.stderr
@@ -14,6 +14,11 @@ status,stdout,_=evaluate('x86-batch','{}');assert status==0;d=json.loads(stdout)
 failed={n for n,v in d['cases'].items() if v.get('failed') or v.get('evaluationFailed')};assert failed==negative.keys()
 for app,r in d['individuals'].items():assert r['applications']==[app] and paths[app] in r['packages']
 c=d['cases'];assert c['piOff']['packages']==c['disabled']['packages'];assert c['all']['applications']==sorted(apps);assert c['allExceptArt']['applications']==sorted(apps-{'artcraft'});assert c['elsewhere']['applications']==[] and paths['filmcraft'] in c['elsewhere']['packages'];assert len(c['identicalPackages']['piPackages'])==1;assert set(c['both']['servers'])=={'craft-'+n for n in apps-{'artcraft','figcraft','texturecraft','materialcraft','craft-anything'}};assert set(c['onlyNew']['servers'])=={'fixture'} and c['onlyNew']['servers']['fixture']['exposure']=='codemode';assert set(c['onlyCraftMcp']['servers'])=={'craft-gridcraft'}
+fig=c['figCraftMcp'];assert fig['applications']==['figcraft'] and paths['figcraft'] in fig['packages']
+assert set(fig['servers'])=={'craft-figcraft'}
+entry=fig['servers']['craft-figcraft'];assert entry['exposure']=='hidden'
+assert entry['toolExposure']==dict.fromkeys('create_node export get_node inspect_document open_file redo save_file select set_properties type_text undo'.split(),'codemode')
+assert entry['command']==paths['badwater-craft-mcp']+'/bin/badwater-craft-mcp'
 for case,text in negative.items():
  status,_,stderr=evaluate('negative-'+case,'{case="'+case+'";}');assert status!=0 and status!=124 and text.encode() in stderr,(case,status)
 for system in ['aarch64-linux','aarch64-darwin']:
@@ -23,7 +28,7 @@ for system in ['aarch64-linux','aarch64-darwin']:
   else:
    body=json.loads(stdout);assert not body.get('failed') and not body.get('evaluationFailed')
 # Build the actual MCP activation contexts only; no system activation or user data.
-contexts=[c[case]['mcpContext'] for case in ['preserveBuiltins','onlyCraftMcp','piOff','onlyNew']]
+contexts=[c[case]['mcpContext'] for case in ['preserveBuiltins','onlyCraftMcp','figCraftMcp','piOff','onlyNew']]
 targets=sorted({drv+'^'+output for context in contexts for drv,ctx in context.items() for output in ctx.get('outputs',[])})
 command=[a.nix,'build','--json','--out-link',str(out/'owner-roots'),*targets];(out/'owner-context-build.command.json').write_text(json.dumps(command,indent=2))
 with (out/'owner-context-build.stdout').open('wb') as stdout,(out/'owner-context-build.stderr').open('wb') as stderr:status=subprocess.run(command,stdout=stdout,stderr=stderr,env=env,timeout=1800).returncode

@@ -32,11 +32,20 @@ badwater.ai.artcraft = {
 };
 ```
 
-`mcp.enable` is optional, independent of installation. It defaults to verified
-selected companions; `mcp.applications` narrows that set. ArtCraft has no verified
-companion MCP and explicit registration fails. The private namespace allowlist
-remains the original twelve interfaces; new installable CLIs do not implicitly
-extend it. Craft Anything uses its [separate disconnected Pi integration](craft-anything.md).
+`mcp.enable` is off by default and independent of installation. Its default
+application list is unchanged: the original verified companions that are
+installed. To enable **only FigCraft**, set `mcp.enable = true` and
+`mcp.applications = ["figcraft"]` in a home with FigCraft and Pi already selected.
+This requires the `pi-nix` launcher with `supportsFigCraft` metadata. The entry
+is `craft-figcraft`; it serves selected local document tools through the existing
+Pi MCP owner, not a Figma connector. Generic commands, plugins, collaboration,
+desktop attachment and live screenshots are not exposed. With no read roots
+the server opens only documents in its own output folder (by default
+`$XDG_DATA_HOME/badwater/craft/figcraft`). Native FigCraft automation roots are
+enforced as well as the existing filesystem/network sandbox.
+
+ArtCraft has no verified companion MCP; TextureCraft and MaterialCraft remain
+unselected for MCP. Craft Anything uses its [separate disconnected Pi integration](craft-anything.md).
 Exact-release runtime coverage belongs to the producer's validation/capability matrix,
 not historical proof attributed to updated binaries.
 The launcher uses private per-application HOME/XDG/output state and no network/live

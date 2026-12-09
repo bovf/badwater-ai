@@ -542,7 +542,7 @@ extras/parsers are not automatically enabled or added to this module's options.
 
 ## Craft selections
 
-The standalone Craft applications and their opt-in, sandboxed native MCP launcher remain available. The retired Pi video workflow no longer installs a package, registers an MCP server, or creates media directories. No existing project, recording or cache is removed.
+The standalone Craft applications and their opt-in, sandboxed native MCP launcher remain available. [FigCraft's local MCP](docs/craft-video.md#general-module-badwateraiartcraft) requires explicit selection and does not connect to Figma or the running desktop editor. The retired Pi video workflow no longer installs a package, registers an MCP server, or creates media directories. No existing project, recording or cache is removed.
 
 ### Craft Anything (default off)
 
@@ -552,5 +552,5 @@ The command forces Clean room and exposes only eight exact reads through the
 sole existing MCP owner; writes/provider/setup/unknown tools stay hidden.
 Installation is not permission to inspect targets, share evidence, use accounts
 or run rebuilds. [Configuration, permissions and checks](docs/craft-anything.md).
-The suite registry now includes seventeen apps, but installation does not expand
-the twelve admitted private-namespace Craft backends.
+The suite registry includes seventeen apps; installing them does not select MCP
+servers. FigCraft is not added to the default list of native companions.

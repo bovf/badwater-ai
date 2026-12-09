@@ -68,6 +68,21 @@
       };
     };
     onlyCraftMcp = gridMcp;
+    figCraftMcp.badwater.ai = {
+      pi.enable = true;
+      artcraft = {
+        enable = true;
+        applications.figcraft.enable = true;
+        mcp = {
+          enable = true;
+          applications = ["figcraft"];
+        };
+      };
+    };
+    oldFigCraftLauncher = {
+      imports = [cases.figCraftMcp];
+      badwater.ai.artcraft.mcp.package = pkgs.hello;
+    };
     onlyNew = fixture "codemode";
     piOff = {badwater.ai.pi.enable = false;};
     preserveBuiltins = {

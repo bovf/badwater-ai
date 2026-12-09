@@ -8,7 +8,12 @@
   registry = import ./craft-applications.nix;
   inherit (registry) names;
   selected = builtins.filter (name: cfg.applications.${name}.enable) names;
-  verified = registry.nativeMcp;
+  verified = registry.nativeMcp ++ registry.explicitNativeMcp;
+  figcraftReady =
+    !(builtins.elem "figcraft" cfg.mcp.applications)
+    || (cfg.mcp.package != null && (cfg.mcp.package.supportsFigCraft or false));
+  # Local document tools only; plugin, collaboration and generic command dispatch stay hidden.
+  figcraftTools = ["create_node" "export" "get_node" "inspect_document" "open_file" "redo" "save_file" "select" "set_properties" "type_text" "undo"];
   exposureType = lib.types.enum ["codemode" "deferred" "direct" "hidden"];
   server = name: let
     application = cfg.applications.${name};
@@ -17,11 +22,19 @@
       command = "${application.package}/bin/${name}-cli";
       inherit (cfg.mcp) readRoots writeRoot;
     });
-  in {
-    command = "${cfg.mcp.package}/bin/badwater-craft-mcp";
-    args = ["${settings}"];
-    exposure = cfg.mcp.exposure;
-  };
+  in
+    {
+      command = "${cfg.mcp.package}/bin/badwater-craft-mcp";
+      args = ["${settings}"];
+      exposure =
+        if name == "figcraft"
+        then "hidden"
+        else cfg.mcp.exposure;
+    }
+    // lib.optionalAttrs (name == "figcraft") {
+      description = "Headless FigCraft for local documents; no desktop attachment, network, Figma account or live share.";
+      toolExposure = lib.genAttrs figcraftTools (_: cfg.mcp.exposure);
+    };
 in {
   options.badwater.ai.artcraft = {
     enable = lib.mkEnableOption "independently selected Craft applications from the existing artcraft-nix producer";
@@ -46,8 +59,8 @@ in {
       enable = lib.mkEnableOption "verified native stdio MCP servers through Pi's builtin MCP (no GUI bridges or network endpoints)";
       applications = lib.mkOption {
         type = lib.types.listOf (lib.types.enum names);
-        default = builtins.filter (name: builtins.elem name verified) selected;
-        description = "Selected verified private-namespace interfaces, not every installed CLI. ArtCraft is install-only; Craft Anything has its separate disabled-by-default Pi integration. FigCraft/TextureCraft/MaterialCraft are not admitted here. Native tools can return document/image content to Pi's model: obtain permission for real media before tool calls.";
+        default = builtins.filter (name: builtins.elem name registry.nativeMcp) selected;
+        description = "Selected verified private-namespace interfaces. FigCraft requires explicit selection and a supporting launcher; ArtCraft, TextureCraft and MaterialCraft are not admitted. Craft Anything has its separate disabled-by-default entry. Obtain permission for real media before sharing native tool content with a model.";
       };
       exposure = lib.mkOption {
         type = exposureType;
@@ -99,9 +112,13 @@ in {
           assertion = builtins.length (lib.unique cfg.mcp.applications) == builtins.length cfg.mcp.applications;
           message = "Craft MCP application names must be unique.";
         }
+        {
+          assertion = figcraftReady;
+          message = "FigCraft MCP requires the pi-nix launcher with supportsFigCraft metadata.";
+        }
       ];
     })
-    (lib.mkIf (cfg.enable && cfg.mcp.enable && config.badwater.ai.pi.enable && pkgs.stdenv.hostPlatform.isLinux && cfg.mcp.package != null && lib.all (name: cfg.applications.${name}.package != null) cfg.mcp.applications) {
+    (lib.mkIf (cfg.enable && cfg.mcp.enable && config.badwater.ai.pi.enable && pkgs.stdenv.hostPlatform.isLinux && cfg.mcp.package != null && figcraftReady && lib.all (name: cfg.applications.${name}.package != null) cfg.mcp.applications) {
       badwater.ai.pi.mcpServers = builtins.listToAttrs (map (name: {
           name = "craft-${name}";
           value = server name;

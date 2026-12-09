@@ -18,6 +18,10 @@ target.write_text(json.dumps({**original, 'mcpServers':{**original['mcpServers']
 owner.write_text(json.dumps({'version':1, 'servers':list(retired)}));owner.chmod(0o600)
 a=run('preserveBuiltins');assert set(a['mcpServers'])=={'user-server','graphify','web-search','fixture'};assert a['mcpServers']['user-server']==original['mcpServers']['user-server'] and a['top']==original['top'];assert a['mcpServers']['graphify']['command'].startswith('/nix/store/')
 b=run('onlyCraftMcp');assert set(b['mcpServers'])=={'user-server','craft-gridcraft'}
+fig=run('figCraftMcp');assert set(fig['mcpServers'])=={'user-server','craft-figcraft'}
+assert fig['mcpServers']['craft-figcraft']==D['figCraftMcp']['servers']['craft-figcraft']
+cfg=json.loads(Path(fig['mcpServers']['craft-figcraft']['args'][0]).read_text())
+assert cfg['application']=='figcraft' and cfg['command']==P['figcraft']+'/bin/figcraft-cli' and cfg['readRoots']==[]
 c=run('onlyNew');assert set(c['mcpServers'])=={'user-server','fixture'}
 assert run('piOff')==original;assert json.loads(owner.read_text())['servers']==[]
 # An independently configured endpoint using a retired name is not ours to delete.
