@@ -113,6 +113,15 @@ connection timing. The additive default preserves Pi's normal tools; an explicit
 `extraSettings.defaultTools` still wins. Users intentionally disabling codemode
 should select Chrome's direct/lazy exposure. No browser is launched at startup.
 
+## Official Antigravity CLI (default off)
+
+`badwater.ai.agyCli.enable` adds the caller's pinned nixpkgs `antigravity-cli`
+(`agy`), with self-updates disabled and the unfree output marked local-only.
+The home exposes its absolute path through `PI_AGY_TETHER_CLI`. This does not
+install the optional Pi tether, log in, select a provider, or start a process.
+Keep the CLI out of shared cache publication. The existing Google sign-in and
+model choice remain the operator's responsibility.
+
 ## KiCad workflow (default off)
 
 [KiCad workflow options](docs/kicad-workflow.md) independently select a local CLI, Pi/OpenCode skills, and an optional project-scoped read-only stdio connection. The consumer supplies the workflow overlay and selects the host; no KiCad input, credentials, or new MCP writer belongs in this flake.

@@ -316,6 +316,7 @@
 in {
   imports = [
     ./options.nix
+    ./agy-cli.nix
     ./rpiv.nix
     ./rea.nix
     ./kicad-workflow.nix
