@@ -117,10 +117,9 @@ should select Chrome's direct/lazy exposure. No browser is launched at startup.
 
 `badwater.ai.agyCli.enable` adds the caller's pinned nixpkgs `antigravity-cli`
 (`agy`), with self-updates disabled and the unfree output marked local-only.
-The home exposes its absolute path through `PI_AGY_TETHER_CLI`. This does not
-install the optional Pi tether, log in, select a provider, or start a process.
-Keep the CLI out of shared cache publication. The existing Google sign-in and
-model choice remain the operator's responsibility.
+Use `agy` directly from the terminal. The option installs no Pi package,
+provider, or account bridge, and starts no process. Keep the CLI out of shared
+cache publication. Google sign-in and model choices in AGY remain manual.
 
 ## KiCad workflow (default off)
 

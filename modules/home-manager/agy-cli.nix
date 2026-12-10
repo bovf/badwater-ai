@@ -29,6 +29,5 @@ in {
       }
     ];
     home.packages = lib.optional available managed;
-    home.sessionVariables.PI_AGY_TETHER_CLI = lib.mkIf available (lib.mkDefault (lib.getExe managed));
   };
 }
