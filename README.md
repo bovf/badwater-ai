@@ -159,17 +159,18 @@ stay lazy. The consumer opts in only Heavy/Spy.
 
 ## Pi category options
 
-`badwater.ai.pi.categories` groups Pi extensions, skills, and helpers into
-default-off subcategories: `ui`, `dev`, `session`, `workflow`, `design`, and
-`creative`. Set `<category>.all = true` to enable a subcategory's defaults,
-then disable any individual item with `<item>.enable = false` (uses
-`lib.mkDefault`, no `lib.mkForce` needed) or override its package with
-`<item>.package`. Conflicting alternatives (`ui.archimedes`, `session.rpivBtw`),
-optional startup MCPs (`dev.graphify.mcp`, `dev.webSearch.mcp`), and heavier
-Linux-only kits (`design.uxUiSkills`) stay off in `all` unless explicitly
-enabled. Privileged host and domain integrations (`screenshot`, `gitlab`,
-`rea`, `craftAnything`, `artcraft.mcp`, `kicadWorkflow`) remain explicit
-top-level options.
+`badwater.ai.pi.categories` organizes Pi extensions, skills, and helpers into
+six active subcategories (`ui`, `dev`, `session`, `workflow`, `frontend`,
+`creative`) plus an explicit `unused` category. For every active subcategory,
+`<category>.all = true` enables 100% of its items via `lib.mkDefault true`, so
+any `<category>.<item>.enable = false` overrides it cleanly without
+`lib.mkForce` (and `<item>.package` overrides a package such as WSL's
+`remote-pi` proxy). Startup MCPs (`dev.graphify.mcp`, `dev.webSearch.mcp`)
+remain explicit boolean flags. Items in `categories.unused` stay packaged and
+tested but are never imported unless explicitly enabled with
+`categories.unused.<name>.enable = true`. Active host and domain integrations
+(`gitlab`, `rea`, `artcraft.mcp`, `kicadWorkflow`) remain explicit top-level
+options.
 
 ## Pi default model
 

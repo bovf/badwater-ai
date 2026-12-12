@@ -65,10 +65,7 @@
                   default = [];
                 };
                 vim.modal.enable = lib.mkEnableOption "vim";
-                settings.commitRules = lib.mkOption {
-                  type = lib.types.bool;
-                  default = false;
-                };
+                settings.commitRules = lib.mkEnableOption "commitRules";
                 graphify = {
                   enable = lib.mkEnableOption "graphify";
                   mcp.enable = lib.mkEnableOption "graphify mcp";
@@ -81,6 +78,8 @@
                   };
                 };
                 uxUiSkills.enable = lib.mkEnableOption "uxUiSkills";
+                screenshot.enable = lib.mkEnableOption "screenshot";
+                craftAnything.enable = lib.mkEnableOption "craftAnything";
               };
               assertions = lib.mkOption {
                 type = lib.types.listOf lib.types.attrs;
@@ -102,10 +101,12 @@
     webSearch = p.webSearch.enable;
     webSearchMcp = p.webSearch.mcp.enable;
     uxUi = p.uxUiSkills.enable;
+    screenshot = p.screenshot.enable;
+    craftAnything = p.craftAnything.enable;
     valid = lib.all (a: a.assertion) c.assertions;
   };
 
-  # 1. Disabled categories must stay completely lazy (never evaluate pkgs.piPackages).
+  # 1. Disabled categories stay completely lazy (never touch pkgs.piPackages).
   disabled = run (throw "disabled categories forced pkgs.piPackages") {};
 
   # 2. Legacy standalone webSearch.enable = true keeps MCP enabled by default.
@@ -114,94 +115,110 @@
     webSearch.enable = true;
   };
 
-  # 3. all = true enables defaults per category without turning on opt-in-only items.
-  allDefaults = run fullRegistry {
+  # 3. Every active category all = true enables 100% of that category; unused stays off.
+  allActive = run fullRegistry {
     enable = true;
     categories = {
       ui.all = true;
       dev.all = true;
       session.all = true;
       workflow.all = true;
-      design.all = true;
+      frontend.all = true;
       creative.all = true;
     };
   };
 
-  # 4. Individual enable = false overrides all = true; package override works; MCP opt-in works.
+  # 4. Individual enable = false overrides all = true; unused items opt in individually; package override works.
   overridden = run fullRegistry {
     enable = true;
     categories = {
       ui = {
         all = true;
         hunkReview.enable = false;
-        vim.enable = true;
       };
       dev = {
         all = true;
-        chromeDevtools.enable = false;
-        graphify.mcp.enable = true;
         webSearch.mcp.enable = true;
       };
       session = {
         all = true;
         remotePi.package = customRemote;
-        changelog.enable = true;
-        createHandoff.enable = true;
       };
-      design = {
+      unused = {
         appleDesign.enable = true;
         uxUiSkills.enable = true;
+        screenshot.enable = true;
+        craftAnything.enable = true;
+        changelog.enable = true;
+        vim.enable = true;
       };
     };
   };
 
-  # 5. Negative controls: disabled Pi, missing platform package, TUI conflict, /btw conflict.
+  # 5. Negative controls & swap.
   noPi = run fullRegistry {categories.ui.all = true;};
   missingPkg = run (mkRegistry ["pi-open-tui" "hunk-review"]) {
     enable = true;
-    categories.creative.raea.enable = true;
+    categories.unused.raea.enable = true;
   };
   tuiConflict = run fullRegistry {
     enable = true;
-    categories.ui = {
-      all = true;
-      archimedes.enable = true;
+    categories = {
+      ui.all = true;
+      unused.archimedes.enable = true;
     };
   };
   btwConflict = run fullRegistry {
     enable = true;
-    categories.session = {
-      all = true;
-      rpivBtw.enable = true;
+    categories = {
+      session.all = true;
+      unused.rpivBtw.enable = true;
     };
   };
   swapTui = run fullRegistry {
     enable = true;
-    categories.ui = {
-      all = true;
-      openTui.enable = false;
-      archimedes.enable = true;
+    categories = {
+      ui = {
+        all = true;
+        openTui.enable = false;
+      };
+      unused.archimedes.enable = true;
     };
   };
 in
   assert disabled.valid && disabled.pkgs == [] && !disabled.commitRules && !disabled.webSearch;
   assert legacyWeb.valid && legacyWeb.webSearch && legacyWeb.webSearchMcp;
-  assert allDefaults.valid;
-  assert allDefaults.commitRules && allDefaults.graphify && !allDefaults.graphifyMcp;
-  assert allDefaults.webSearch && !allDefaults.webSearchMcp;
-  assert !allDefaults.vim && !allDefaults.uxUi;
-  assert builtins.elem "pi-open-tui" allDefaults.pkgs && !(builtins.elem "pi-archimedes" allDefaults.pkgs);
-  assert builtins.elem "pi-btw" allDefaults.pkgs && !(builtins.elem "rpiv-btw" allDefaults.pkgs);
-  assert builtins.elem "rpiv-todo" allDefaults.pkgs && builtins.elem "rpiv-ask-user-question" allDefaults.pkgs;
-  assert !(builtins.elem "rpiv-skill-changelog" allDefaults.pkgs) && !(builtins.elem "rpiv-skill-create-handoff" allDefaults.pkgs);
-  assert builtins.elem "charles-skills" allDefaults.pkgs && builtins.elem "raea" allDefaults.pkgs;
-  assert builtins.length allDefaults.pkgs == 24;
+  assert allActive.valid;
+  assert allActive.commitRules && allActive.graphify && !allActive.graphifyMcp;
+  assert allActive.webSearch && !allActive.webSearchMcp;
+  assert !allActive.vim && !allActive.uxUi && !allActive.screenshot && !allActive.craftAnything;
+  assert allActive.pkgs
+  == [
+    "hunk-review"
+    "pi-open-tui"
+    "pi-subagents"
+    "remote-pi"
+    "pi-wait-what"
+    "pi-btw"
+    "pi-goal"
+    "pi-lsp"
+    "ponytail"
+    "i-have-adhd"
+    "unslop-anything"
+    "humanlayer-skills"
+    "pi-chrome-devtools"
+    "pixelcore"
+    "charles-skills"
+    "rpiv-todo"
+    "rpiv-ask-user-question"
+  ];
   assert overridden.valid;
-  assert !(builtins.elem "hunk-review" overridden.pkgs) && !(builtins.elem "pi-chrome-devtools" overridden.pkgs);
-  assert overridden.vim && overridden.graphifyMcp && overridden.webSearchMcp && overridden.uxUi;
+  assert !(builtins.elem "hunk-review" overridden.pkgs);
+  assert overridden.webSearchMcp && !overridden.graphifyMcp;
+  assert overridden.vim && overridden.uxUi && overridden.screenshot && overridden.craftAnything;
   assert overridden.remoteOut == customRemote.outPath;
-  assert builtins.elem "rpiv-skill-changelog" overridden.pkgs && builtins.elem "rpiv-skill-create-handoff" overridden.pkgs;
-  assert builtins.elem "apple-design" overridden.pkgs && !(builtins.elem "taste-skill" overridden.pkgs);
+  assert builtins.elem "apple-design" overridden.pkgs && builtins.elem "rpiv-skill-changelog" overridden.pkgs;
+  assert !(builtins.elem "taste-skill" overridden.pkgs) && !(builtins.elem "anti-slop" overridden.pkgs);
   assert !noPi.valid;
   assert !missingPkg.valid;
   assert !tuiConflict.valid;
