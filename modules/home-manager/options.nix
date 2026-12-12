@@ -176,7 +176,13 @@
         # ~/.pi/agent/mcp.json for Pi's built-in MCP support; CLI ships
         # `pi-search` + a skill manifest as a bash fallback. SDK sessions
         # must explicitly load the built-in MCP extension.
-        enable = lib.mkEnableOption "DuckDuckGo web search for Pi (CLI plus adapter-ready MCP server)";
+        enable = lib.mkEnableOption "DuckDuckGo web search for Pi (CLI plus optional MCP server)";
+
+        mcp.enable = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Register pi-search-mcp in ~/.pi/agent/mcp.json when webSearch.enable is true. Set false to keep the pi-search CLI and skill without a startup MCP server.";
+        };
 
         package = lib.mkOption {
           type = lib.types.nullOr lib.types.package;

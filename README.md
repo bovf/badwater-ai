@@ -157,6 +157,20 @@ existing preferences and package order remain. Disabled/other-host selections
 stay lazy. The consumer opts in only Heavy/Spy.
 [Commands, boundaries and policy checks](docs/ux-ui-skills.md).
 
+## Pi category options
+
+`badwater.ai.pi.categories` groups Pi extensions, skills, and helpers into
+default-off subcategories: `ui`, `dev`, `session`, `workflow`, `design`, and
+`creative`. Set `<category>.all = true` to enable a subcategory's defaults,
+then disable any individual item with `<item>.enable = false` (uses
+`lib.mkDefault`, no `lib.mkForce` needed) or override its package with
+`<item>.package`. Conflicting alternatives (`ui.archimedes`, `session.rpivBtw`),
+optional startup MCPs (`dev.graphify.mcp`, `dev.webSearch.mcp`), and heavier
+Linux-only kits (`design.uxUiSkills`) stay off in `all` unless explicitly
+enabled. Privileged host and domain integrations (`screenshot`, `gitlab`,
+`rea`, `craftAnything`, `artcraft.mcp`, `kicadWorkflow`) remain explicit
+top-level options.
+
 ## Pi default model
 
 Set `badwater.ai.pi.defaultProvider` and `defaultModel` as a pair when opting

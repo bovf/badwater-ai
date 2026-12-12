@@ -242,7 +242,7 @@
 
   builtinPiServers =
     lib.optionalAttrs cfg.pi.graphify.mcp.enable {graphify = graphifyMcpEntry;}
-    // lib.optionalAttrs cfg.pi.webSearch.enable {web-search = webSearchMcpEntry;};
+    // lib.optionalAttrs (cfg.pi.webSearch.enable && cfg.pi.webSearch.mcp.enable) {web-search = webSearchMcpEntry;};
   enabledPiServers = builtinPiServers // cfg.pi.mcpServers;
   hasCodemodeServers = builtins.any (s:
     (s.exposure or "codemode")
@@ -316,6 +316,7 @@
 in {
   imports = [
     ./options.nix
+    ./pi-categories.nix
     ./agy-cli.nix
     ./rpiv.nix
     ./rea.nix
@@ -416,7 +417,7 @@ in {
     })
 
     (lib.mkIf (cfg.pi.enable && cfg.pi.webSearch.enable) {
-      home.packages = [cfg.pi.webSearch.package cfg.pi.webSearch.mcpPackage];
+      home.packages = [cfg.pi.webSearch.package] ++ lib.optional cfg.pi.webSearch.mcp.enable cfg.pi.webSearch.mcpPackage;
       home.file.".pi/agent/skills/web-search/SKILL.md".source = piWebSearchSkill;
     })
 
@@ -539,8 +540,8 @@ in {
           message = "badwater.ai.pi.vim.modal.enable requires badwater.ai.pi.vim.modal.package to be set.";
         }
         {
-          assertion = !cfg.pi.webSearch.enable || (cfg.pi.webSearch.package != null && cfg.pi.webSearch.mcpPackage != null);
-          message = "badwater.ai.pi.webSearch.enable requires badwater.ai.pi.webSearch.package and badwater.ai.pi.webSearch.mcpPackage to be set.";
+          assertion = !cfg.pi.webSearch.enable || (cfg.pi.webSearch.package != null && (!cfg.pi.webSearch.mcp.enable || cfg.pi.webSearch.mcpPackage != null));
+          message = "badwater.ai.pi.webSearch.enable requires badwater.ai.pi.webSearch.package (and mcpPackage when webSearch.mcp.enable is true).";
         }
         {
           assertion = !cfg.graphify.enable || cfg.graphify.package != null;
