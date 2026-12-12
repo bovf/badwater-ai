@@ -1,42 +1,26 @@
-# GitLab: install first, authorize separately
+# GitLab integration
+
+`badwater.ai.pi.gitlab` installs `pkgs.badwater-gitlab`'s managed `glab` CLI and explicit skill, and registers GitLab's native HTTPS MCP endpoint through `badwaterPiMcp`.
 
 ```nix
 badwater.ai.pi = {
   enable = true;
   gitlab = {
-    enable = true; # default false
-    host = "gitlab.example.com"; # explicit DNS host, no URL/path/credentials
-    mcp.connect = false; # disabled native MCP entry, not an automatic connection
-    # package = pkgs.badwater-gitlab;
+    enable = true;
+    host = "gitlab.example.com"; # DNS hostname only, no scheme or path
+    mcp.connect = false;         # stays disabled until enabled in /mcp or set true
   };
 };
 ```
 
-Enabling appends the skill package without reordering existing Pi packages and
-installs its exact managed GLab command. Only the CLI package enters PATH; the
-skill package is linked separately, avoiding root `package.json` collisions.
-No auth/config writer, secret variable,
-extra MCP extension or global Git/GLab host setting is added. Disabled policy
-is lazy and does not force the package. Pi, a valid hostname and the package
-are required. Heavy/Spy selection belongs to the consumer; other homes stay off.
+Only `glab` enters `PATH`; the skill package links separately under `~/.pi/agent/nix-packages/badwater-gitlab`. Disabled configuration stays lazy and does not evaluate the package.
 
-The sole existing `badwaterPiMcp` owner writes `badwater-gitlab` at
-`https://<host>/api/v4/mcp`, with `enabled = false` by default, hidden server
-exposure and17 exact read-tool overrides using codemode. No wildcard enables
-future tools; writes, unknown tools, artifacts, general API/GraphQL and Duo
-execution are not in the preset. Availability still depends on GitLab version
-and instance policy. Per-tool codemode overrides use the existing dependency
-assertion even when their server is hidden. Exposure is not a project ACL.
+## MCP exposure and authentication
 
-The human enables/signs in through Pi's `/mcp`. Managed switches reapply the
-configured `mcp.connect` value; use an explicitly trusted project Enable override
-for project-local persistence, or explicitly set this option true after approval.
-Keep personal project overrides out of commits. Pi stores MCP OAuth privately;
-GLab CLI login/keyring authorization is independent and manual on each machine.
-No token/header/OAuth secret belongs in Nix, Git or chat. Existing private auth
-and modes survive same-endpoint merges; endpoint changes with private auth fail
-for explicit reconciliation rather than forwarding credentials.
+`badwaterPiMcp` writes `badwater-gitlab` pointing at `https://<host>/api/v4/mcp` with `enabled = false` by default, `exposure = "hidden"`, and 17 exact read-only tools exposed via codemode. Write tools, unknown tools, artifacts, raw GraphQL, and Duo execution stay hidden.
 
-Tests cover16 module cases per supported platform, native Pi zero-request
-startup for a disabled entry, exact read exposure and hidden writes/unknowns,
-plus26 merger cases. These use local/inert fixtures, not real GitLab/OAuth.
+Enable and authenticate manually through `/mcp` (or set `mcp.connect = true` if you want startup connection). Managed switches reapply `mcp.connect`; Pi's project-level enable override persists separately. OAuth state survives same-endpoint merges, and endpoint changes with existing auth fail closed. Authenticate `glab` independently with `glab auth login`; never copy CLI tokens into Nix or MCP config.
+
+## Tests
+
+`tests/gitlab-module-matrix.nix` and `tests/test_pi_gitlab.mjs` verify lazy disabled behavior, zero network requests while disabled, exact 17-tool read exposure, and merge preservation.

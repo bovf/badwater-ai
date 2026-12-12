@@ -205,6 +205,7 @@ in
     "ponytail"
     "i-have-adhd"
     "unslop-anything"
+    "anti-slop"
     "humanlayer-skills"
     "pi-chrome-devtools"
     "pixelcore"
@@ -218,7 +219,7 @@ in
   assert overridden.vim && overridden.uxUi && overridden.screenshot && overridden.craftAnything;
   assert overridden.remoteOut == customRemote.outPath;
   assert builtins.elem "apple-design" overridden.pkgs && builtins.elem "rpiv-skill-changelog" overridden.pkgs;
-  assert !(builtins.elem "taste-skill" overridden.pkgs) && !(builtins.elem "anti-slop" overridden.pkgs);
+  assert !(builtins.elem "taste-skill" overridden.pkgs) && !(builtins.elem "cook" overridden.pkgs);
   assert !noPi.valid;
   assert !missingPkg.valid;
   assert !tuiConflict.valid;

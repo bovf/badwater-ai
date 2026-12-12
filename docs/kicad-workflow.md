@@ -1,16 +1,14 @@
-# KiCad workflow home policy
+# KiCad workflow policy
 
-This module consumes the `kicad-pcb-workflow-nix` overlay from the caller's `pkgs`; this policy flake does not pin it or depend on `pi-nix` for CAD. Everything is off by default. It neither installs via npm/pip nor runs a project on activation.
+Consumes `kicad-pcb-workflow-nix` from the caller's `pkgs` overlay without adding a KiCad input to this flake. Every option defaults to `false` or `"off"`.
 
-| Under `badwater.ai.kicadWorkflow` | Behavior |
+| Option under `badwater.ai.kicadWorkflow` | Effect |
 | --- | --- |
-| `runtime.enable` | Add `pcb-workflow` on x86_64 Linux. No agent or GUI opt-in is implied. |
-| `kicadPackage` | Defaults to `pkgs.kicad.override { with3d = false; }` only for an enabled native runtime. To expose the desktop, add the same selected package to the home. |
-| `freerouting.enable` | Select the CLI with the packaged router and JRE, only with the native runtime. It does not change MCP permissions. |
-| `agents.{pi,opencode}.enable` | Expose the producer's eight sibling skills to the selected, already-enabled client. Skills-only does not select KiCad, Node, Java, or an MCP process. |
-| `agents.<client>.mcp` | `mode = "off"` (default) does not declare a server. `mode = "readonly"` also requires the runtime and a dedicated `projectDir` for **that** client. |
-
-For example, to opt only Pi into a project after approval:
+| `runtime.enable` | Installs `pcb-workflow` on `x86_64-linux` |
+| `kicadPackage` | Shared KiCad derivation (defaults to `pkgs.kicad.override { with3d = false; }` when runtime is enabled) |
+| `freerouting.enable` | Switches `pcb-workflow` to include the packaged Freerouting JAR and JRE (does not make MCP writable) |
+| `agents.{pi,opencode}.enable` | Links the 8 explicit-invocation skills into the enabled client (skills-only pulls no KiCad or Node runtime) |
+| `agents.<client>.mcp` | `mode = "off"` (default) registers nothing; `mode = "readonly"` requires `runtime.enable` and an explicit `projectDir` string |
 
 ```nix
 badwater.ai.kicadWorkflow = {
@@ -18,9 +16,9 @@ badwater.ai.kicadWorkflow = {
   agents.pi.enable = true;
   agents.pi.mcp = {
     mode = "readonly";
-    projectDir = "/home/example/boards/test carrier"; # string, not a Nix path
+    projectDir = "/home/example/boards/my-board"; # plain string, not a Nix path
   };
 };
 ```
 
-The path is a nonsecret string in generated configuration; files are not evaluated, imported or copied by the module. Only the producer's `bin/kicad-mcp --project DIR` is registered. Its launcher validates the real project and mounts it read-only when explicitly used. No current-directory fallback, HTTP bridge, service or second Pi MCP writer is installed. Other KiCad CLI commands can edit/export an approved project and are **not** sandboxed. Disabling the feature removes its managed entries, not project data or user-owned MCP servers. Connect neither agent unless you intend it to access the selected folder.
+`projectDir` is written as a plain string into the MCP command arguments; Nix never copies or evaluates board files. The wrapper mounts only that folder read-only inside Bubblewrap. Local `pcb-workflow` CLI commands are not sandboxed and can modify boards when invoked.

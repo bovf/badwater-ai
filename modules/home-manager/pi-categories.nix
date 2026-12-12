@@ -102,6 +102,12 @@
     }
     {
       group = "workflow";
+      item = "antiSlop";
+      pkg = "anti-slop";
+      desc = "Explicit anti-slop skill kit (7 skills)";
+    }
+    {
+      group = "workflow";
       item = "humanlayer";
       pkg = "humanlayer-skills";
       desc = "Explicit HumanLayer workflow skills (/skill:show-me)";
@@ -135,12 +141,6 @@
       item = "appleDesign";
       pkg = "apple-design";
       desc = "Explicit Apple design reference skill";
-    }
-    {
-      group = "unused";
-      item = "antiSlop";
-      pkg = "anti-slop";
-      desc = "Explicit anti-slop skill kit (2.24 GiB closure)";
     }
     {
       group = "unused";
