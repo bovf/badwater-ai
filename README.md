@@ -157,6 +157,14 @@ existing preferences and package order remain. Disabled/other-host selections
 stay lazy. The consumer opts in only Heavy/Spy.
 [Commands, boundaries and policy checks](docs/ux-ui-skills.md).
 
+## Pi default model
+
+Set `badwater.ai.pi.defaultProvider` and `defaultModel` as a pair when opting
+a home into a specific model. Both are unset by default. For Gemini 4 Neon the
+pair is `"google"` and `"gemini-4-neon"`, as listed in Pi 1.9.1's catalog.
+This uses the built-in Gemini API provider with existing authentication, not
+Antigravity or its standalone CLI. Do not put credentials in the flake.
+
 ## OpenAI subscription maximum context
 
 ```nix
@@ -169,7 +177,7 @@ badwater.ai.pi = {
 ```
 
 This consumes `pi-nix`'s `pi-coding-agent.openaiCodexContextWindows` metadata:
-the ten reviewed high-context metadata entries retain 1,050,000 context tokens
+the eleven reviewed high-context metadata entries retain 1,050,000 context tokens
 under `openai` and legacy `openai-codex`; retired Spark keeps its 128k declaration.
 The stable Pi1.5 subscription catalog no longer lists Spark or GPT-5.5: unchanged
 metadata does not resurrect missing/retired models or change catalog availability.
@@ -191,7 +199,7 @@ sessions or application data. Invalid JSON/schema, symlinks and hardlinks fail
 closed without replacing the files (JSON-with-comments must be repaired
 explicitly). Nothing reads or changes `auth.json`.
 
-Per-model compaction reserves 150,000 tokens for the ten 1.05M models, so the
+Per-model compaction reserves 150,000 tokens for the eleven 1.05M models, so the
 threshold is approximately 900,000; ordinary `keepRecentTokens`, compaction
 settings and other models retain their previous behavior. Explicit per-model
 `extraSettings.compaction.modelOverrides` take precedence. The option does not
@@ -242,7 +250,7 @@ Existing regular MCP private modes are preserved, ownership manifests default to
 Do not put credentials in Nix-store declarations. Invalid schemas/arguments,
 non-store symlinks and hardlinks fail without replacing the original files.
 
-REA 7.0.0 advertises **274 MCP tools / 6 prompts**, not 274 installed backends.
+REA 7.1.0 advertises **285 MCP tools / 6 prompts**, not 285 installed backends.
 The reviewed bundle includes Ghidra 12.2/JDK25, Rizin, GNU binutils, process utilities,
 native PTY support and built-in static artifact/JavaScript/Electron/.NET parsers.
 Frida, Android/JADX/Apktool/adb, firmware Binwalk/Unblob, browser, capture/signal,

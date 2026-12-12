@@ -70,9 +70,9 @@
       };
 
       defaultProvider = lib.mkOption {
-        type = lib.types.nullOr (lib.types.enum ["anthropic" "openai"]);
+        type = lib.types.nullOr (lib.types.enum ["anthropic" "openai" "google"]);
         default = null;
-        description = "settings.json defaultProvider. \"openai\" routes through the ChatGPT subscription OAuth (pi /login).";
+        description = "settings.json defaultProvider. \"google\" uses Pi's built-in Gemini API provider, not the standalone agy CLI. Credentials remain outside Nix.";
       };
 
       defaultModel = lib.mkOption {

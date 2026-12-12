@@ -119,12 +119,12 @@ try {
   const expectedNames = [...graphifyNames.map(n => createMcpToolName('graphify', n)), 'mcp__web_search__web_search'];
   if (manifest.rea) {
     const catalog = JSON.parse(fs.readFileSync(`${manifest.rea.path}/lib/rea/dist/mcp-catalog.json`, 'utf8'));
-    assert.equal(catalog.tools.length, 274, 'current installed REA catalog is not backend availability');
+    assert.equal(catalog.tools.length, 285, 'current installed REA catalog is not backend availability');
     expectedNames.push(...catalog.tools.map(t => createMcpToolName('rea', t.name)));
     const configured = JSON.parse(fs.readFileSync(`${agentDir}/mcp.json`, 'utf8')).mcpServers.rea;
     assert.equal(configured.command, `${manifest.rea.path}/bin/rea`);
     assert.deepEqual(configured.args, ['mcp']);
-    console.log('PASS: actual builtin REA initialize/list, all 274 source-bound catalog names; no REA tool calls');
+    console.log('PASS: actual builtin REA initialize/list, all 285 source-bound catalog names; no REA tool calls');
   }
   assert.equal(names.length, new Set(names).size);
   assert.deepEqual(names.toSorted(), expectedNames.toSorted());
