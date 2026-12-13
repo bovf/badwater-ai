@@ -318,6 +318,7 @@ in {
     ./options.nix
     ./pi-categories.nix
     ./agy-cli.nix
+    ./obscura.nix
     ./herdr-skills.nix
     ./rpiv.nix
     ./rea.nix

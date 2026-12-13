@@ -7,7 +7,7 @@ This flake owns declarative configuration policy only. Packages come from consum
 ## Outputs
 
 - `homeManagerModules.default` / `homeManagerModules.ai`
-- `checks.<system>.{agy-cli-options,herdr-skills,pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
+- `checks.<system>.{agy-cli-options,obscura-options,herdr-skills,pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
 - `apps.<system>.{fmt,update}` and `devShells.<system>.default`
 
 ## Consumer setup
@@ -105,7 +105,8 @@ field may still offer them to the model.
 - [docs/ux-ui-skills.md](docs/ux-ui-skills.md): `badwater.ai.pi.uxUiSkills` for the 23 UX/UI skills and Linux Chromium QA runner.
 - `badwater.ai.rea` and `badwater.ai.pi.rea`: `x86_64-linux` CLI, skill, and codemode stdio MCP for REA 7.1.0 (installation is not target or execution consent).
 - `badwater.ai.graphify`: installs `graphify` and composes Pi, Claude Code, and OpenCode skill trees; optional `openaiKey.enable` reads a sops secret only inside the zsh `graphify` wrapper function.
-- `badwater.ai.agyCli`: installs standalone `antigravity-cli` (`agy`) marked local-only, with self-updates disabled and no Pi bridge. Optional toggles mirror Pi's per-addon enable pattern under `~/.gemini/config/`: `herdr.enable` (`herdr` + `herdr-core` skills), `commitRules.enable` (global `plugins/badwater-commit-rules/rules/AGENTS.md` plugin), and `skills.{iHaveAdhd,ponytail,badwaterCoding}.{enable,package}`.
+- `badwater.ai.agyCli`: installs standalone `antigravity-cli` (`agy`) marked local-only, with self-updates disabled and no Pi bridge. Optional toggles mirror Pi's per-addon enable pattern under `~/.gemini/config/`: `herdr.enable` (`herdr` + `herdr-core` skills), `commitRules.enable` (global `plugins/badwater-commit-rules/rules/AGENTS.md` plugin), and `skills.{iHaveAdhd,ponytail,badwaterCoding,obscura}`.
+- `badwater.ai.obscura`: installs Obscura (`pkgs.obscura`, Rust/V8 headless browser with `render` + `stealth`) and composes its Nix-aware skill for Pi (`badwater.ai.pi.obscura.enable`) and AGY CLI (`badwater.ai.agyCli.skills.obscura.enable`), with opt-in stdio MCP (`badwater.ai.pi.obscura.mcp.{enable,stealth,exposure}`, disabled by default).
 - `badwater.ai.opencode`: sets OpenCode 2 CLI theme (`programs.opencode.cli.theme.name`), Graphify wiring, and optional Ollama model entries.
 
 ## Checking and updating
