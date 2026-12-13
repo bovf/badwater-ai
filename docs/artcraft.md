@@ -16,7 +16,7 @@ badwater.ai.artcraft = {
 };
 ```
 
-All 17 application toggles default to `false`. `applications.all = true` sets `lib.mkDefault true`, so `applications.artcraft.enable = false` keeps the unfree Tauri studio out of consumer installs and caches.
+All 17 application toggles default to `false`. `applications.all = true` sets `lib.mkDefault true`, so `applications.artcraft.enable = false` keeps the unfree Tauri studio out of consumer installs and caches. When `applications.pdfcraft.enable` is true on Linux, `applications.pdfcraft.defaultForPdf` (default `true`) registers `ai.storyteller.pdfcraft.desktop` as the default XDG handler for `application/pdf` only.
 
 ## Sandboxed MCP companions
 

@@ -47,14 +47,22 @@ in {
       {
         all = lib.mkEnableOption "all seventeen applications, including explicit non-free ArtCraft selection; individual false overrides this default";
       }
-      // lib.genAttrs names (name: {
-        enable = lib.mkEnableOption name;
-        package = lib.mkOption {
-          type = lib.types.nullOr lib.types.package;
-          default = cfg.packages.${name} or null;
-          description = "Exact producer ${name} output. Non-free licenses/notices and redistribution restrictions remain upstream-owned.";
-        };
-      });
+      // lib.genAttrs names (name:
+        {
+          enable = lib.mkEnableOption name;
+          package = lib.mkOption {
+            type = lib.types.nullOr lib.types.package;
+            default = cfg.packages.${name} or null;
+            description = "Exact producer ${name} output. Non-free licenses/notices and redistribution restrictions remain upstream-owned.";
+          };
+        }
+        // lib.optionalAttrs (name == "pdfcraft") {
+          defaultForPdf = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Register PdfCraft (ai.storyteller.pdfcraft.desktop) as the default Linux XDG handler for application/pdf only.";
+          };
+        });
     mcp = {
       enable = lib.mkEnableOption "verified native stdio MCP servers through Pi's builtin MCP (no GUI bridges or network endpoints)";
       applications = lib.mkOption {
@@ -93,6 +101,11 @@ in {
           message = "badwater.ai.artcraft.applications.${name}.enable requires an exact producer package: inject badwater.ai.artcraft.packages or set this application's package.";
         })
         selected;
+    })
+    (lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.enable && cfg.applications.pdfcraft.enable && cfg.applications.pdfcraft.defaultForPdf) {
+      xdg.mimeApps.defaultApplications = {
+        "application/pdf" = "ai.storyteller.pdfcraft.desktop";
+      };
     })
     (lib.mkIf cfg.mcp.enable {
       assertions = [
