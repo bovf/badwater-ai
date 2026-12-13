@@ -31,6 +31,7 @@
     checks = forAllSystems (system: let
       pkgs = nixpkgs.legacyPackages.${system};
     in {
+      herdr-skills = import ./tests/herdr-skills.nix {inherit pkgs;};
       kicad-workflow-options = assert import ./tests/kicad-workflow-options.nix {inherit pkgs;}; pkgs.runCommand "kicad-workflow-home-options" {} ''touch "$out"'';
       rpiv-options = assert import ./tests/rpiv-options.nix {inherit (pkgs) lib;}; pkgs.runCommand "rpiv-home-options" {} ''touch "$out"'';
       pi-categories-options = assert import ./tests/pi-categories-options.nix {inherit (pkgs) lib;}; pkgs.runCommand "pi-categories-home-options" {} ''touch "$out"'';

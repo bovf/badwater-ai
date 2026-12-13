@@ -7,7 +7,7 @@ This flake owns declarative configuration policy only. Packages come from consum
 ## Outputs
 
 - `homeManagerModules.default` / `homeManagerModules.ai`
-- `checks.<system>.{pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
+- `checks.<system>.{herdr-skills,pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
 - `apps.<system>.{fmt,update}` and `devShells.<system>.default`
 
 ## Consumer setup
@@ -69,6 +69,31 @@ Pi packages link to stable paths under `~/.pi/agent/nix-packages/<name>` instead
 Set `defaultProvider` and `defaultModel` as a pair (supported providers: `anthropic`, `openai`, `google`). Credentials are never stored in Nix.
 
 Enabling `badwater.ai.pi.openai.maxContext = true` consumes `pi-coding-agent.openaiCodexContextWindows` to merge 1,050,000-token context limits and 150,000-token compaction reserves into `~/.pi/agent/models.json` for the 11 reviewed OpenAI models (including `gpt-6.3-astra`) without touching other providers, pricing, output limits, or `auth.json`. Disabling it restores the original owned fields.
+
+## Herdr skills
+
+Choose which clients get the `herdr` and `herdr-core` guides. Each switch
+defaults to false. For example, to add both skills to an existing Pi home:
+
+```nix
+badwater.ai.pi.herdr.enable = true;
+```
+
+| Switch under `badwater.ai` | Skill directory |
+| --- | --- |
+| `pi.herdr.enable` | `~/.pi/agent/skills` |
+| `opencode.herdr.enable` | `$XDG_CONFIG_HOME/opencode/skills` |
+| `claudeCode.herdr.enable` | `~/.claude/skills` |
+| `hermes.herdr.enable` | `~/.hermes/skills` (default Hermes home) |
+| `agyCli.herdr.enable` | `~/.gemini/antigravity-cli/skills` |
+
+For managed clients, the client's own `enable` must also be true. Hermes is
+external: its switch only links the guides. Install `herdr` and `hc` separately.
+These switches don't configure session hooks, start services or grant access.
+
+Use `/skill:herdr` inside a Herdr pane or `/skill:herdr-core` for `hc` in Pi.
+Both guides set `disable-model-invocation: true`. Clients that ignore this
+field may still offer them to the model.
 
 ## Optional integrations (all default off)
 

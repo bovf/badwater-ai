@@ -318,6 +318,7 @@ in {
     ./options.nix
     ./pi-categories.nix
     ./agy-cli.nix
+    ./herdr-skills.nix
     ./rpiv.nix
     ./rea.nix
     ./kicad-workflow.nix
