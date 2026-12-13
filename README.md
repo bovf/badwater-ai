@@ -7,7 +7,7 @@ This flake owns declarative configuration policy only. Packages come from consum
 ## Outputs
 
 - `homeManagerModules.default` / `homeManagerModules.ai`
-- `checks.<system>.{herdr-skills,pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
+- `checks.<system>.{agy-cli-options,herdr-skills,pi-categories-options,pi-openai-context,pi-mcp-merge,rpiv-options,kicad-workflow-options}`
 - `apps.<system>.{fmt,update}` and `devShells.<system>.default`
 
 ## Consumer setup
@@ -85,7 +85,7 @@ badwater.ai.pi.herdr.enable = true;
 | `opencode.herdr.enable` | `$XDG_CONFIG_HOME/opencode/skills` |
 | `claudeCode.herdr.enable` | `~/.claude/skills` |
 | `hermes.herdr.enable` | `~/.hermes/skills` (default Hermes home) |
-| `agyCli.herdr.enable` | `~/.gemini/antigravity-cli/skills` |
+| `agyCli.herdr.enable` | `~/.gemini/config/skills` |
 
 For managed clients, the client's own `enable` must also be true. Hermes is
 external: its switch only links the guides. Install `herdr` and `hc` separately.
@@ -105,7 +105,7 @@ field may still offer them to the model.
 - [docs/ux-ui-skills.md](docs/ux-ui-skills.md): `badwater.ai.pi.uxUiSkills` for the 23 UX/UI skills and Linux Chromium QA runner.
 - `badwater.ai.rea` and `badwater.ai.pi.rea`: `x86_64-linux` CLI, skill, and codemode stdio MCP for REA 7.1.0 (installation is not target or execution consent).
 - `badwater.ai.graphify`: installs `graphify` and composes Pi, Claude Code, and OpenCode skill trees; optional `openaiKey.enable` reads a sops secret only inside the zsh `graphify` wrapper function.
-- `badwater.ai.agyCli.enable`: installs standalone `antigravity-cli` (`agy`) marked local-only, with self-updates disabled and no Pi bridge.
+- `badwater.ai.agyCli`: installs standalone `antigravity-cli` (`agy`) marked local-only, with self-updates disabled and no Pi bridge. Optional toggles mirror Pi's per-addon enable pattern under `~/.gemini/config/`: `herdr.enable` (`herdr` + `herdr-core` skills), `commitRules.enable` (global `plugins/badwater-commit-rules/rules/AGENTS.md` plugin), and `skills.{iHaveAdhd,ponytail,badwaterCoding}.{enable,package}`.
 - `badwater.ai.opencode`: sets OpenCode 2 CLI theme (`programs.opencode.cli.theme.name`), Graphify wiring, and optional Ollama model entries.
 
 ## Checking and updating

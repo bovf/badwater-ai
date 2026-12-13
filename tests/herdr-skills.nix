@@ -47,7 +47,7 @@ in
   assert selected "opencode" == off // {xdg = pair "opencode/skills";};
   assert selected "claudeCode" == off // {home = pair ".claude/skills";};
   assert selected "hermes" == off // {home = pair ".hermes/skills";};
-  assert selected "agyCli" == off // {home = pair ".gemini/antigravity-cli/skills";};
+  assert selected "agyCli" == off // {home = pair ".gemini/config/skills";};
     pkgs.runCommand "herdr-skills" {} ''
       check() {
         grep -Fxq "name: $1" "$2"

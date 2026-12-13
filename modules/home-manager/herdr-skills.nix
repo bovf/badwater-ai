@@ -10,7 +10,7 @@
     opencode = "opencode/skills"; # Relative to XDG_CONFIG_HOME.
     claudeCode = ".claude/skills";
     hermes = ".hermes/skills";
-    agyCli = ".gemini/antigravity-cli/skills";
+    agyCli = ".gemini/config/skills";
   };
 
   # Keep the packaged guide, but do not advertise hc as the default agent runner.
